@@ -9,7 +9,6 @@ use crate::model::state::StateModel;
 use crate::model::state::StateVariable;
 use crate::model::state::{InputFeature, StateVariableConfig};
 use crate::model::traversal::default::distance::DistanceTraversalConfig;
-use crate::model::traversal::default::fieldname;
 use crate::model::traversal::error::TraversalModelError;
 use crate::model::traversal::model::TraversalModel;
 use crate::util::geo::haversine;
@@ -82,7 +81,7 @@ impl TraversalModel for DistanceTraversalModel {
 
     fn output_features(&self) -> Vec<(String, StateVariableConfig)> {
         let mut features = vec![(
-            String::from(fieldname::EDGE_DISTANCE),
+            self.config.distance_name.clone(),
             StateVariableConfig::Distance {
                 initial: Length::ZERO,
                 accumulator: false,
@@ -91,7 +90,7 @@ impl TraversalModel for DistanceTraversalModel {
         )];
         if self.config.include_trip_distance {
             features.push((
-                String::from(fieldname::TRIP_DISTANCE),
+                self.config.trip_distance_name.clone(),
                 StateVariableConfig::Distance {
                     initial: Length::ZERO,
                     accumulator: true,
