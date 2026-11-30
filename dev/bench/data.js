@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1794427457524,
+  "lastUpdate": 1796067682784,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4799,6 +4799,36 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2202753,
             "range": "± 83839",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2ea3dacab7c43e351a008348cf3d5636d8e1a940",
+          "message": "Merge pull request #608 from NatLabRockies/rjf/flexible-fieldnames-for-default-models\n\nRjf/flexible fieldnames for default models",
+          "timestamp": "2026-11-30T12:30:24-07:00",
+          "tree_id": "0142014835bc69cfe3e3b6f4d23cb17419918b2e",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/2ea3dacab7c43e351a008348cf3d5636d8e1a940"
+        },
+        "date": 1796067681727,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2231379,
+            "range": "± 133422",
             "unit": "ns/iter"
           }
         ]
