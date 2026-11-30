@@ -119,7 +119,7 @@ mod tests {
     use super::*;
     use crate::model::label::Label;
     use crate::model::network::{Edge, EdgeId, EdgeListId, Vertex, VertexId};
-    use crate::model::traversal::default::speed::SpeedModelConfig;
+    use crate::model::traversal::default::speed::SpeedTraversalConfig;
     use crate::model::traversal::EdgeFrontierContext;
     use crate::testing::mock::traversal_model::TestTraversalModel;
     use crate::util::geo::InternalCoord;
@@ -156,7 +156,7 @@ mod tests {
             .to_string()
     }
 
-    fn config() -> SpeedModelConfig {
+    fn config() -> SpeedTraversalConfig {
         serde_json::from_value(json!({
             "speed_table_input_file": filepath(),
             "speed_unit": "kph"

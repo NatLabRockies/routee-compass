@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
-pub struct SpeedModelConfig {
+pub struct SpeedTraversalConfig {
     /// file containing speed values for each edge id
     pub speed_table_input_file: String,
 

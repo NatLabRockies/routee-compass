@@ -1,4 +1,4 @@
-use crate::model::traversal::default::speed::SpeedModelConfig;
+use crate::model::traversal::default::speed::SpeedTraversalConfig;
 use crate::util::fs::read_decoders;
 use crate::{model::traversal::TraversalModelError, util::fs::read_utils};
 use kdam::Bar;
@@ -9,12 +9,12 @@ use uom::ConstZero;
 pub struct SpeedTraversalEngine {
     pub speed_table: Box<[Velocity]>,
     pub max_speed: Velocity,
-    pub config: SpeedModelConfig,
+    pub config: SpeedTraversalConfig,
 }
 
 impl SpeedTraversalEngine {
     /// reads speeds from a file in some speed unit.
-    pub fn new(config: SpeedModelConfig) -> Result<SpeedTraversalEngine, TraversalModelError> {
+    pub fn new(config: SpeedTraversalConfig) -> Result<SpeedTraversalEngine, TraversalModelError> {
         let speed_table_input_path = Path::new(&config.speed_table_input_file);
         let speed_table: Box<[Velocity]> = read_utils::read_raw_file(
             speed_table_input_path,
