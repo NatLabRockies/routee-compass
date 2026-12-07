@@ -1,11 +1,10 @@
 //! Locates RouteE Powertrain V2 model files. Assumes that any `repository_directory` mirrors the scaffolding in
 //! [model library](https://huggingface.co/NatLabRockies/routee-powertrain-model-library):
-//! `<repository_directory>/v2/<make>/<vehicle_slug>/<year>/<config_slug>/v<N>/metadata.json`
+//! `<repository_directory>/<make>/<vehicle_slug>/<year>/<config_slug>/v<N>/metadata.json`
 use crate::model::model_identifier::ModelIdentifier;
 use serde::{Deserialize, Serialize};
 use std::path::{Component, Path, PathBuf};
 
-const LIBRARY_ROOT: &str = "v2";
 const METADATA_FILE: &str = "metadata.json";
 const DEFAULT_HUGGING_FACE_REPO_ID: &str = "NatLabRockies/routee-powertrain-model-library";
 
@@ -13,7 +12,7 @@ const DEFAULT_HUGGING_FACE_REPO_ID: &str = "NatLabRockies/routee-powertrain-mode
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum PredictionModelStorage {
-    /// a local directory containing a `v2/` model library
+    /// a local directory containing a model library (<make>/<vehicle_slug>/<year>/...)
     Local { repository_directory: String },
     /// a Hugging Face model library. not yet supported; skipped during lookup.
     HuggingFace {
@@ -76,7 +75,7 @@ pub fn find_model_metadata_path(
     })
 }
 
-/// a model's location relative to the `v2/` library root
+/// a model's location relative to the library root
 struct RelativeModelPath {
     to_config_slug: PathBuf, // `<make>/<vehicle_slug>/<year>/<config_slug>`
     version: Option<u64>, // the `<to_config_slug>/v<N>` directory. `None` selects the latest version
@@ -151,14 +150,13 @@ impl TryFrom<&Path> for RelativeModelPath {
         })
     }
 }
+
 /// returns the model's `metadata.json` path within a local storage, or `None` if it is not present.
 fn find_local(
-    repository_directory: &Path, // The root of a `Local` storage; the directory containing `v2/<to_config_slug>/<vN>`
-    relative_model_path: &RelativeModelPath, // model location relative to `v2/`
+    repository_directory: &Path, // the directory containing `<make>/<vehicle_slug>/<year>/...`
+    relative_model_path: &RelativeModelPath, // the model's location relative to the root of the repository
 ) -> Result<Option<PathBuf>, PredictionModelStorageError> {
-    let config_slug_dir = repository_directory
-        .join(LIBRARY_ROOT) // .../v2/
-        .join(&relative_model_path.to_config_slug); // .../<to_config_slug>
+    let config_slug_dir = repository_directory.join(&relative_model_path.to_config_slug); // .../<to_config_slug>
 
     let metadata_path = |version: u64| {
         config_slug_dir
@@ -214,12 +212,10 @@ mod tests {
     }
 
     fn metadata_path(dir: &tempfile::TempDir, version: u64) -> PathBuf {
-        let version_dir = dir
-            .path()
-            .join("v2")
+        dir.path()
             .join(CONFIG)
-            .join(format!("v{version}"));
-        version_dir.join(METADATA_FILE)
+            .join(format!("v{version}"))
+            .join(METADATA_FILE)
     }
 
     /// creates a local model library containing the given versions of [`CONFIG`]
