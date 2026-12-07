@@ -84,10 +84,13 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
     type Error = PredictionModelStorageError;
 
     fn try_from(identifier: &ModelIdentifier) -> Result<Self, Self::Error> {
-        // convert the identifier to its `FullyQualifiedId` representation & then to a PathBuf.
-        let path = match identifier.to_fully_qualified().map_err(|e| {
+        // attempt to convert the identifier to its `FullyQualifiedId` representation.
+        let fully_qualified_identifier = identifier.to_fully_qualified().map_err(|e| {
             PredictionModelStorageError::InvalidIdentifier(identifier.to_string(), e.to_string())
-        })? {
+        })?;
+
+        // attempt to convert the fully qualified ID to it's PathBuf. If it's still structured, throw an error.
+        let path = match fully_qualified_identifier {
             ModelIdentifier::FullyQualifiedId(id) => PathBuf::from(id),
             ModelIdentifier::StructuredId { .. } => {
                 return Err(PredictionModelStorageError::InvalidIdentifier(
@@ -97,7 +100,10 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
             }
         };
 
-        if !path.components().all(|c| matches!(c, Component::Normal(_))) {
+        // Checks if the PathBuf contains any invalid characters for a relative path.
+        let is_valid_relative_path = path.components().all(|c| matches!(c, Component::Normal(_)));
+
+        if !is_valid_relative_path {
             return Err(PredictionModelStorageError::InvalidIdentifier(
                 identifier.to_string(),
                 "must be a relative path of file names".to_string(),
