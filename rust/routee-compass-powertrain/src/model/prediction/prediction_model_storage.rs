@@ -164,33 +164,36 @@ fn find_local(
             .join(METADATA_FILE)
     };
 
-    if let Some(version) = relative_model_path.version {
-        let path = metadata_path(version);
-        return Ok(path.is_file().then_some(path)); // return Ok(None) if the path to the version folder isn't found, and proceed to other storages.
+    match relative_model_path.version {
+        Some(version) => {
+            let path = metadata_path(version);
+            Ok(path.is_file().then_some(path)) // Ok(None) if the version isn't here, so other storages are searched.
+        }
+        None => {
+            // check which version folders are available in the config_slug_dir
+            let entries = match std::fs::read_dir(&config_slug_dir) {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+                result => result.map_err(|source| PredictionModelStorageError::Io {
+                    path: config_slug_dir.clone(),
+                    source,
+                })?,
+            };
+
+            let latest = entries
+                .filter_map(|e| {
+                    e.ok()?
+                        .file_name()
+                        .to_str()?
+                        .strip_prefix('v')?
+                        .parse()
+                        .ok()
+                })
+                .filter(|version| metadata_path(*version).is_file())
+                .max(); // max takes the latest.
+
+            Ok(latest.map(metadata_path))
+        }
     }
-
-    // check which version folders are available in the config_slug_dir
-    let entries = match std::fs::read_dir(&config_slug_dir) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        result => result.map_err(|source| PredictionModelStorageError::Io {
-            path: config_slug_dir.clone(),
-            source,
-        })?,
-    };
-
-    let latest = entries
-        .filter_map(|e| {
-            e.ok()?
-                .file_name()
-                .to_str()?
-                .strip_prefix('v')?
-                .parse()
-                .ok()
-        })
-        .filter(|version| metadata_path(*version).is_file())
-        .max(); // max takes the latest.
-
-    Ok(latest.map(metadata_path))
 }
 
 #[cfg(test)]
