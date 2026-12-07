@@ -27,6 +27,8 @@ pub enum PredictionModelStorage {
 pub enum PredictionModelStorageError {
     #[error("invalid model identifier '{0}': {1}")]
     InvalidIdentifier(String, String),
+    #[error("invalid model path '{}': {}", .0.display(), .1)]
+    InvalidModelPath(PathBuf, String),
     #[error("model '{identifier}' not found in any storage location: [{}]", searched.join(", "))]
     NotFound {
         identifier: String,
@@ -100,25 +102,33 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
             }
         };
 
-        // Checks if the PathBuf contains any invalid characters for a relative path.
+        RelativeModelPath::try_from(path.as_path())
+    }
+}
+
+impl TryFrom<&Path> for RelativeModelPath {
+    type Error = PredictionModelStorageError;
+
+    fn try_from(path: &Path) -> Result<Self, Self::Error> {
+        // Checks if the path contains any invalid characters (for a relative path).
         let is_valid_relative_path = path.components().all(|c| matches!(c, Component::Normal(_)));
 
         if !is_valid_relative_path {
-            return Err(PredictionModelStorageError::InvalidIdentifier(
-                identifier.to_string(),
+            return Err(PredictionModelStorageError::InvalidModelPath(
+                path.to_path_buf(),
                 "must be a relative path of file names".to_string(),
             ));
         }
 
-        let (path, version) = match path.components().count() {
-            4 => (path.as_path(), None), // no version specified
+        let (to_config_slug, version) = match path.components().count() {
+            4 => (path, None), // no version specified
             5 => (
-                path.parent().unwrap_or(&path),
+                path.parent().unwrap_or(path),
                 path.file_name().and_then(|name| name.to_str()),
             ), // version specified
             _ => {
-                return Err(PredictionModelStorageError::InvalidIdentifier(
-                    identifier.to_string(),
+                return Err(PredictionModelStorageError::InvalidModelPath(
+                    path.to_path_buf(),
                     "expected 'make/vehicle_slug/year/config_slug[/v<N>]'".to_string(),
                 ))
             }
@@ -127,8 +137,8 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
         let version = version
             .map(|v| {
                 v.strip_prefix('v').unwrap_or(v).parse().map_err(|_| {
-                    PredictionModelStorageError::InvalidIdentifier(
-                        identifier.to_string(),
+                    PredictionModelStorageError::InvalidModelPath(
+                        path.to_path_buf(),
                         "version must be 'v<N>' or '<N>'".to_string(),
                     )
                 })
@@ -136,12 +146,11 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
             .transpose()?;
 
         Ok(RelativeModelPath {
-            to_config_slug: path.to_path_buf(),
+            to_config_slug: to_config_slug.to_path_buf(),
             version,
         })
     }
 }
-
 /// returns the model's `metadata.json` path within a local storage, or `None` if it is not present.
 fn find_local(
     repository_directory: &Path, // The root of a `Local` storage; the directory containing `v2/<to_config_slug>/<vN>`
@@ -256,7 +265,7 @@ mod tests {
             assert!(
                 matches!(
                     result,
-                    Err(PredictionModelStorageError::InvalidIdentifier(..))
+                    Err(PredictionModelStorageError::InvalidModelPath(..))
                 ),
                 "{id}"
             );
