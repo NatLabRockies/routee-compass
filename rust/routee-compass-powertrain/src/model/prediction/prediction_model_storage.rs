@@ -91,9 +91,9 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
             PredictionModelStorageError::InvalidIdentifier(identifier.to_string(), e.to_string())
         })?;
 
-        // attempt to convert the fully qualified ID to it's PathBuf. If it's still structured, throw an error.
-        let path = match fully_qualified_identifier {
-            ModelIdentifier::FullyQualifiedId(id) => PathBuf::from(id),
+        // attempt to convert the fully qualified ID to a Path. If it's still structured, throw an error.
+        let path = match &fully_qualified_identifier {
+            ModelIdentifier::FullyQualifiedId(id) => Path::new(id),
             ModelIdentifier::StructuredId { .. } => {
                 return Err(PredictionModelStorageError::InvalidIdentifier(
                     identifier.to_string(),
@@ -102,7 +102,7 @@ impl TryFrom<&ModelIdentifier> for RelativeModelPath {
             }
         };
 
-        RelativeModelPath::try_from(path.as_path())
+        RelativeModelPath::try_from(path)
     }
 }
 
