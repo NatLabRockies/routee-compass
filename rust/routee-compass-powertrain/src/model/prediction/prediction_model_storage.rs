@@ -207,14 +207,14 @@ fn find_local(
 
             let latest = entries
                 .filter_map(|e| {
-                    e.ok()?
-                        .file_name()
-                        .to_str()?
-                        .strip_prefix('v')?
-                        .parse()
-                        .ok()
+                    let entry = e.ok()?;
+                    let version = parse_model_version_dir(entry.file_name().to_str()?)?;
+                    entry
+                        .path()
+                        .join(METADATA_FILE)
+                        .is_file()
+                        .then_some(version)
                 })
-                .filter(|version| metadata_path(*version).is_file())
                 .max(); // max takes the latest.
 
             Ok(latest.map(metadata_path))
@@ -260,7 +260,7 @@ fn find_hugging_face(
                 RepoTreeEntry::File { path, .. } => Some(path.as_str()),
                 RepoTreeEntry::Directory { .. } => None,
             });
-            match latest_hugging_face_version(&config_slug_dir, files) {
+            match latest_hugging_face_model_version(&config_slug_dir, files) {
                 Some(version) => version,
                 None => return Ok(None),
             }
@@ -325,20 +325,25 @@ fn snapshot_commit<'a>(cached_path: &'a Path, path_in_repo: &str) -> Option<&'a 
     snapshot_dir.file_name()?.to_str()
 }
 
-/// returns the latest version `N` among repo file paths of the form `<config_slug_dir>/v<N>/metadata.json`
-fn latest_hugging_face_version<'a>(
+/// returns the latest model version `N` among repo file paths of the form `<config_slug_dir>/v<N>/metadata.json`
+fn latest_hugging_face_model_version<'a>(
     config_slug_dir: &str,
     files: impl Iterator<Item = &'a str>,
 ) -> Option<u64> {
-    let (prefix, suffix) = (format!("{config_slug_dir}/v"), format!("/{METADATA_FILE}"));
+    let (prefix, suffix) = (format!("{config_slug_dir}/"), format!("/{METADATA_FILE}"));
     files
         .filter_map(|path| {
-            path.strip_prefix(&prefix)?
-                .strip_suffix(&suffix)?
-                .parse()
-                .ok()
+            parse_model_version_dir(path.strip_prefix(&prefix)?.strip_suffix(&suffix)?)
         })
         .max() // max takes the latest.
+}
+
+/// parses a model version directory name `v<N>`. non-canonical names such as `v05` or `v+5` are rejected, since
+/// the version `N` is later formatted back into the directory name `v<N>`.
+fn parse_model_version_dir(name: &str) -> Option<u64> {
+    let digits = name.strip_prefix('v')?;
+    let version: u64 = digits.parse().ok()?;
+    (version.to_string() == digits).then_some(version)
 }
 
 #[cfg(test)]
@@ -431,12 +436,16 @@ mod tests {
         let incomplete = metadata_path(&dir, 11).with_file_name("model.onnx"); // replace v11/metadata.json with v11/model.onnx
         std::fs::create_dir_all(incomplete.parent().unwrap()).unwrap();
         std::fs::write(incomplete, "").unwrap();
+        // a non-canonical version directory is skipped
+        let non_canonical = dir.path().join(CONFIG).join("v012").join(METADATA_FILE);
+        std::fs::create_dir_all(non_canonical.parent().unwrap()).unwrap();
+        std::fs::write(non_canonical, "{}").unwrap();
         let storages = [local(&dir)];
         let latest = find_model_metadata_path(&fq(CONFIG), &storages).unwrap();
         assert_eq!(
             latest,
             metadata_path(&dir, 10),
-            "incomplete v11 directory should be skipped"
+            "incomplete v11 and non-canonical v012 directories should be skipped"
         );
         let pinned = find_model_metadata_path(&fq(&format!("{CONFIG}/v2")), &storages).unwrap();
         assert_eq!(pinned, metadata_path(&dir, 2));
@@ -469,9 +478,19 @@ mod tests {
             format!("{dir}/v10/metadata.json"),
             format!("{dir}/v10/model.onnx"),
             format!("{dir}/v11/model.onnx"), // an incomplete version without metadata.json is skipped
+            format!("{dir}/v012/metadata.json"), // a non-canonical version directory is skipped
         ];
-        let latest = latest_hugging_face_version(&dir, files.iter().map(String::as_str));
+        let latest = latest_hugging_face_model_version(&dir, files.iter().map(String::as_str));
         assert_eq!(latest, Some(10));
+    }
+
+    #[test]
+    fn test_parse_model_version_dir() {
+        assert_eq!(parse_model_version_dir("v0"), Some(0));
+        assert_eq!(parse_model_version_dir("v10"), Some(10));
+        for name in ["10", "v", "v05", "v+5", "v-1", "v1a", "V1"] {
+            assert_eq!(parse_model_version_dir(name), None, "{name}");
+        }
     }
 
     #[test]
