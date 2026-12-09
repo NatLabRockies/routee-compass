@@ -1,0 +1,107 @@
+name: Documentation - Build
+
+# Builds the Jupyter Book (executing every example notebook) without deploying it.
+#
+# - On pull requests and pushes to main, this is a check: it fails if any example
+#   notebook fails to execute, so breakage on main is visible before it is released.
+# - deploy-docs.yaml calls this workflow with a release tag and publishes the
+#   resulting `docs-html` artifact to GitHub Pages.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref (tag, branch or SHA) to build the docs from."
+        type: string
+        required: true
+  pull_request:
+    paths:
+      - docs/**
+      - python/**
+      - rust/**
+      - pyproject.toml
+      - .github/workflows/docs-build.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - python/**
+      - rust/**
+      - pyproject.toml
+      - .github/workflows/docs-build.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # cancel superseded PR check runs; never cancel main or release builds.
+  # (when called from deploy-docs.yaml, github.event_name is the caller's event)
+  group: docs-build-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          # empty for direct triggers, which checks out the triggering commit
+          ref: ${{ inputs.ref }}
+
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          auto-update-conda: true
+          python-version: "3.11"
+          channels: conda-forge
+          channel-priority: strict
+
+      - name: Install package
+        run: |
+          conda install geospatial
+          pip install ".[all]"
+
+      - name: Sanity check imports
+        working-directory: docs
+        run: |
+          python -c "import sys; print(sys.executable)"
+          python -c "import rasterio, osmnx; print('rasterio OK', rasterio.__version__); print('osmnx OK', osmnx.__version__)"
+
+      - name: Build book
+        working-directory: docs
+        run: |
+          python examples/_convert_examples_to_notebooks.py
+          jupyter-book build .
+
+      - name: Upload built HTML
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-html
+          path: docs/_build/html
+          retention-days: 7
+
+      # jupyter-book (myst-nb) reports a notebook that fails to execute only as a
+      # warning and still exits 0. It does write one traceback file per failed
+      # notebook under _build/html/reports/, so fail the build if any exist.
+      # (Checked here rather than via `execute.raise_on_error` in _config.yml so
+      # that it also applies when building older release tags.)
+      - name: Fail if any example notebook failed to execute
+        working-directory: docs
+        run: |
+          failed=$(find _build/html/reports -name '*.err.log' 2>/dev/null | sort)
+          if [ -z "$failed" ]; then
+            echo "All notebooks executed successfully."
+            exit 0
+          fi
+          for log in $failed; do
+            notebook=$(basename "$log" .err.log)
+            echo "::error title=Notebook execution failed::$notebook"
+            echo "::group::Traceback for $notebook"
+            cat "$log"
+            echo "::endgroup::"
+          done
+          exit 1
