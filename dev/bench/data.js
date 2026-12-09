@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796859934669,
+  "lastUpdate": 1796860378533,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4857,6 +4857,36 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2165538,
             "range": "± 41928",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "31a3fd51027e687fe7d090c469bf81ae4cd14d48",
+          "message": "Merge pull request #610 from NatLabRockies/rjf/shutil-copyfile\n\nReplace `shutil.copy` with `shutil.copyfile` in generate_dataset.py",
+          "timestamp": "2026-12-09T16:45:16-07:00",
+          "tree_id": "46ce0395740761d7b6058bf401c93663f4d8121d",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/31a3fd51027e687fe7d090c469bf81ae4cd14d48"
+        },
+        "date": 1796860377758,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2206989,
+            "range": "± 51424",
             "unit": "ns/iter"
           }
         ]
