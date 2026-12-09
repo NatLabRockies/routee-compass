@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796067682784,
+  "lastUpdate": 1796859934669,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4829,6 +4829,34 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2231379,
             "range": "± 133422",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "9f618eab369c96cdea204c9639450986e654d885",
+          "message": "Deploy docs from the latest release; check docs on main/PRs\n\nThe docs site was rebuilt from main on every docs/** push. Since the\nPowertrainV2 config change, every example notebook fails to execute on\nmain, but jupyter-book only reports this as a warning, so the build\n\"succeeded\" and the broken notebooks were published.\n\n- docs-build.yaml (new, reusable): builds the book and fails if any\n  notebook failed to execute (detected via myst-nb's reports/*.err.log,\n  which also works for older release tags). Runs as a check on PRs and\n  pushes to main touching docs/, python/, rust/ or pyproject.toml.\n- deploy-docs.yaml: now triggered by published (non-pre) releases or\n  manually; builds from the release tag (or latest release / a given\n  tag on manual runs) via docs-build.yaml, then deploys with the\n  benchmark results as before. A release whose notebooks fail is not\n  deployed.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T16:39:47-07:00",
+          "tree_id": "683e6514d026fbdecee9017c2cb29c7d2c0cbed4",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/9f618eab369c96cdea204c9639450986e654d885"
+        },
+        "date": 1796859933781,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2165538,
+            "range": "± 41928",
             "unit": "ns/iter"
           }
         ]
