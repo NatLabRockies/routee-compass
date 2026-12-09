@@ -348,7 +348,7 @@ def generate_compass_dataset(
                     with cached_model_destination.open("wb") as f:  # type: ignore
                         f.write(download_response.content)  # type: ignore
 
-                shutil.copy(cached_model_destination, model_destination)
+                shutil.copyfile(cached_model_destination, model_destination)
 
         log.info("copying vehicle configuration files")
         vehicle_output_directory = output_directory / "vehicles"
@@ -361,7 +361,7 @@ def generate_compass_dataset(
             if vehicles_dir.is_dir():
                 for vehicle_file in vehicles_dir.glob("*.json"):
                     if vehicle_models is None or vehicle_file.stem in vehicle_models:
-                        shutil.copy(
+                        shutil.copyfile(
                             vehicle_file,
                             vehicle_output_directory / vehicle_file.name,
                         )
