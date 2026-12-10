@@ -89,10 +89,16 @@ jobs:
       # notebook under _build/html/reports/, so fail the build if any exist.
       # (Checked here rather than via `execute.raise_on_error` in _config.yml so
       # that it also applies when building older release tags.)
+      # The reports/ folder only exists when something failed. Check for it first:
+      # this shell runs with errexit + pipefail, so `find` on a missing folder would
+      # end the step with exit 1 before anything is printed.
       - name: Fail if any example notebook failed to execute
         working-directory: docs
         run: |
-          failed=$(find _build/html/reports -name '*.err.log' 2>/dev/null | sort)
+          failed=""
+          if [ -d _build/html/reports ]; then
+            failed=$(find _build/html/reports -name '*.err.log' | sort)
+          fi
           if [ -z "$failed" ]; then
             echo "All notebooks executed successfully."
             exit 0
