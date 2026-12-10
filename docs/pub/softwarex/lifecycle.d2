@@ -4,6 +4,10 @@ vars: {
   }
 }
 
+# to adjust height of inner boxes, use 
+# - spacer_box.style.font-size (boxes 1+2)
+# - thread_spacer.style.font-size (box 3)
+
 direction: right
 grid-rows: 1
 grid-columns: 3
@@ -33,10 +37,23 @@ classes: {
     }
   }
   spacer_box: {
-    label: ""
+    label: "."
+    label.near: outside-top-left
     style: {
       fill: transparent
       stroke: transparent
+      font-color: transparent
+      font-size: 42
+    }
+  }
+  thread_spacer: {
+    label: "."
+    label.near: outside-top-left
+    style: {
+      fill: transparent
+      stroke: transparent
+      font-color: transparent
+      font-size: 8
     }
   }
   thread_stack: {
@@ -145,22 +162,25 @@ batches: "3. Parallel Execution (Batches 1 .. N)" {
   class: batch_frame
   threads: "Worker Threads (1 .. k)" {
     class: thread_stack
-    grid-rows: 2
-    grid-columns: 2
-    grid-gap: 40
-    models: "Models\n(Query-Parameterized)" { class: thread_local }
-    query: "Query" { class: ephemeral }
-    search: "Graph Search\n(Thread-Local Stack & Heap)" { class: thread_local }
-    result: "Route / Tree\nResult" { class: ephemeral }
+    inner: {
+      class: thread_spacer
+      grid-rows: 2
+      grid-columns: 2
+      grid-gap: 40
+      models: "Model\n(Query-Parameterized)" { class: thread_local }
+      query: "Query" { class: ephemeral }
+      search: "Graph Search\n(Thread-Local Stack & Heap)" { class: thread_local }
+      result: "Route / Tree\nResult" { class: ephemeral }
 
-    query -> models: { class: edge_local }
-    models -> search: { class: edge_local }
-    search -> result: { class: edge_local }
+      query -> models: { class: edge_local }
+      models -> search: { class: edge_local }
+      search -> result: { class: edge_local }
+    }
   }
 }
 
 init.inner.builders -> standby.inner.services: "build" { class: edge_build }
 init.inner.config -> standby.inner.static_assets: "load" { class: edge_build }
 
-standby.inner.services -> batches.threads.models: "build (read-only)" { class: edge_ro }
-standby.inner.static_assets -> batches.threads.search: "read-only" { class: edge_ro }
+standby.inner.services -> batches.threads.inner.models: "build" { class: edge_ro }
+standby.inner.static_assets -> batches.threads.inner.search: "read" { class: edge_ro }
