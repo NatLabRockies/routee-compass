@@ -71,11 +71,38 @@ jobs:
           python -c "import sys; print(sys.executable)"
           python -c "import rasterio, osmnx; print('rasterio OK', rasterio.__version__); print('osmnx OK', osmnx.__version__)"
 
+      # The examples download an OSM network (Overpass API), USGS elevation tiles and
+      # RouteE Powertrain models. OSMnx and generate_compass_dataset keep these in
+      # docs/examples/cache/, so reuse that folder between runs: an outage at one of
+      # those services then no longer fails the build.
+      - name: Restore example download cache
+        id: download-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: docs/examples/cache
+          # never an exact match: always restore the most recently saved cache
+          key: docs-example-downloads-run-${{ github.run_id }}
+          restore-keys: docs-example-downloads-
+
       - name: Build book
         working-directory: docs
         run: |
           python examples/_convert_examples_to_notebooks.py
           jupyter-book build .
+
+      # Save even if a notebook failed (whatever was downloaded is still useful), but
+      # only when the folder's contents changed, and not from pull requests (their
+      # caches are scoped to the PR and would only use up the repo's cache storage).
+      - name: Save example download cache
+        if: >-
+          always()
+          && github.event_name != 'pull_request'
+          && hashFiles('docs/examples/cache/**') != ''
+          && steps.download-cache.outputs.cache-matched-key != format('docs-example-downloads-{0}', hashFiles('docs/examples/cache/**'))
+        uses: actions/cache/save@v6
+        with:
+          path: docs/examples/cache
+          key: docs-example-downloads-${{ hashFiles('docs/examples/cache/**') }}
 
       - name: Upload built HTML
         uses: actions/upload-artifact@v7
