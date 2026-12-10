@@ -116,25 +116,28 @@ jobs:
       # notebook under _build/html/reports/, so fail the build if any exist.
       # (Checked here rather than via `execute.raise_on_error` in _config.yml so
       # that it also applies when building older release tags.)
-      # The reports/ folder only exists when something failed. Check for it first:
-      # this shell runs with errexit + pipefail, so `find` on a missing folder would
-      # end the step with exit 1 before anything is printed.
+      #
+      # This step doesn't need conda, so it runs in GitHub's plain `bash` shell, not
+      # the job's `bash -el` login shell: in that shell an explicit `exit 0` ended the
+      # step with exit code 1. The success path also reaches the end of the script
+      # without calling `exit`. reports/ only exists when something failed, and the
+      # shell runs with errexit + pipefail, so check for it before running `find`.
       - name: Fail if any example notebook failed to execute
         working-directory: docs
+        shell: bash
         run: |
           failed=""
           if [ -d _build/html/reports ]; then
             failed=$(find _build/html/reports -name '*.err.log' | sort)
           fi
-          if [ -z "$failed" ]; then
-            echo "All notebooks executed successfully."
-            exit 0
+          if [ -n "$failed" ]; then
+            for log in $failed; do
+              notebook=$(basename "$log" .err.log)
+              echo "::error title=Notebook execution failed::$notebook"
+              echo "::group::Traceback for $notebook"
+              cat "$log"
+              echo "::endgroup::"
+            done
+            exit 1
           fi
-          for log in $failed; do
-            notebook=$(basename "$log" .err.log)
-            echo "::error title=Notebook execution failed::$notebook"
-            echo "::group::Traceback for $notebook"
-            cat "$log"
-            echo "::endgroup::"
-          done
-          exit 1
+          echo "All notebooks executed successfully."
