@@ -1,6 +1,7 @@
 vars: {
   d2-config: {
     layout-engine: elk
+    pad: 0
   }
 }
 
@@ -11,7 +12,7 @@ vars: {
 direction: right
 grid-rows: 1
 grid-columns: 3
-horizontal-gap: 80
+horizontal-gap: 100
 
 classes: {
   phase_box: {
@@ -21,7 +22,7 @@ classes: {
       stroke: "#90A4AE"
       stroke-dash: 4
       border-radius: 8
-      font-size: 18
+      font-size: 22
       bold: true
     }
   }
@@ -32,7 +33,7 @@ classes: {
       stroke: "#78909C"
       stroke-dash: 3
       border-radius: 8
-      font-size: 18
+      font-size: 22
       bold: true
     }
   }
@@ -43,7 +44,7 @@ classes: {
       fill: transparent
       stroke: transparent
       font-color: transparent
-      font-size: 42
+      font-size: 38
     }
   }
   thread_spacer: {
@@ -64,7 +65,7 @@ classes: {
       stroke-width: 2
       border-radius: 6
       multiple: true
-      font-size: 16
+      font-size: 22
       bold: true
     }
   }
@@ -75,7 +76,7 @@ classes: {
       fill: "#E3F2FD"
       stroke: "#1976D2"
       border-radius: 4
-      font-size: 16
+      font-size: 24
     }
   }
   builder: {
@@ -85,7 +86,7 @@ classes: {
       fill: "#EDE7F6"
       stroke: "#5E35B1"
       border-radius: 6
-      font-size: 16
+      font-size: 24
     }
   }
   shared_ro: {
@@ -96,7 +97,7 @@ classes: {
       stroke: "#F57F17"
       stroke-width: 2
       border-radius: 6
-      font-size: 16
+      font-size: 24
     }
   }
   thread_local: {
@@ -106,14 +107,14 @@ classes: {
       fill: "#E8F5E9"
       stroke: "#2E7D32"
       border-radius: 6
-      font-size: 16
+      font-size: 24
     }
   }
   edge_build: {
     style: {
       stroke: "#5E35B1"
       stroke-width: 2
-      font-size: 14
+      font-size: 18
     }
   }
   edge_ro: {
@@ -121,7 +122,7 @@ classes: {
       stroke: "#F57F17"
       stroke-width: 2
       stroke-dash: 4
-      font-size: 14
+      font-size: 18
     }
   }
   edge_local: {
@@ -139,9 +140,10 @@ init: "1. App Initialization (Once)" {
     class: spacer_box
     grid-rows: 2
     grid-columns: 1
-    grid-gap: 40
-    builders: "Builders\n(Extensible)" { class: builder }
-    config: "Config\n(TOML)" { class: ephemeral }
+    horizontal-gap: 0
+    vertical-gap: 40
+    builders: "Builders" { class: builder }
+    config: "Config" { class: ephemeral }
     config -> builders: { class: edge_build }
   }
 }
@@ -152,7 +154,8 @@ standby: "2. Standby: Shared Read-Only" {
     class: spacer_box
     grid-rows: 2
     grid-columns: 1
-    grid-gap: 40
+    horizontal-gap: 0
+    vertical-gap: 40
     services: "Services" { class: shared_ro }
     static_assets: "Static Assets" { class: shared_ro }
   }
@@ -166,11 +169,12 @@ batches: "3. Parallel Execution (Batches 1 .. N)" {
       class: thread_spacer
       grid-rows: 2
       grid-columns: 2
-      grid-gap: 40
-      models: "Model\n(Query-Parameterized)" { class: thread_local }
+      horizontal-gap: 32
+      vertical-gap: 40
+      models: "Models" { class: thread_local }
       query: "Query" { class: ephemeral }
-      search: "Graph Search\n(Thread-Local Stack & Heap)" { class: thread_local }
-      result: "Route / Tree\nResult" { class: ephemeral }
+      search: "Graph Search" { class: thread_local }
+      result: "Result" { class: ephemeral }
 
       query -> models: { class: edge_local }
       models -> search: { class: edge_local }
