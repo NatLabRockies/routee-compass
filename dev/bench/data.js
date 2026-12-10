@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796862392011,
+  "lastUpdate": 1796925046958,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4915,6 +4915,34 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 1704513,
             "range": "± 91294",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "8d6404cdcabad42a1520ef69ce50bdd86b1e55b8",
+          "message": "Cache example downloads between docs builds\n\nThe docs examples download an OSM network from the public Overpass API,\nUSGS elevation tiles and RouteE Powertrain models on every build. A 502\nfrom Overpass (\"at capacity\") failed notebook 01, and 02-05 failed with\nit because they read the dataset 01 writes.\n\nOSMnx and generate_compass_dataset already keep these downloads in\ndocs/examples/cache/ (~300 MB). Restore that folder from the most recent\ncache before building, and save it afterwards (also when a notebook\nfailed) whenever its contents changed. PR runs restore but don't save.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T10:45:29-07:00",
+          "tree_id": "e65a0282da2db8e7cfac6454ed72d9520fc2f012",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/8d6404cdcabad42a1520ef69ce50bdd86b1e55b8"
+        },
+        "date": 1796925046370,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2622605,
+            "range": "± 245932",
             "unit": "ns/iter"
           }
         ]
