@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
     <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
@@ -245,8 +245,9 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../developers/build_the_docs.html">Build The Docs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developers/contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../developers/rust_code_style.html">Rust Code Style</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../developers/troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developers/troubleshooting_macos_installation.html">Troubleshooting MacOS Installation</a></li>
 </ul>
 
     </div>
@@ -462,6 +463,7 @@
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">nrel.routee.compass</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompassApp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nrel.routee.compass.io.convert_results</span><span class="w"> </span><span class="kn">import</span> <span class="n">results_to_geopandas</span>
 </pre></div>
@@ -480,24 +482,11 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output traceback highlight-ipythontb notranslate"><div class="highlight"><pre><span></span><span class="gt">---------------------------------------------------------------------------</span>
-<span class="ne">Exception</span><span class="g g-Whitespace">                                 </span>Traceback (most recent call last)
-<span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
-<span class="ne">----&gt; </span><span class="mi">1</span> <span class="n">app</span> <span class="o">=</span> <span class="n">CompassApp</span><span class="o">.</span><span class="n">from_config_file</span><span class="p">(</span><span class="s2">"denver_co/osm_default_energy.toml"</span><span class="p">)</span>
-<span class="g g-Whitespace">      </span><span class="mi">2</span> 
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>graph edge list 0: /home/runner/work/routee-compass/routee-compass/docs/examples/denver_co/edges-compass.csv.gz: 48767it [00:00, 1748587.25it/s]
 
-<span class="nn">File ~/miniconda3/envs/test/lib/python3.11/site-packages/nrel/routee/compass/compass_app.py:84,</span> in <span class="ni">CompassApp.from_config_file</span><span class="nt">(cls, config_file, parallelism)</span>
-<span class="g g-Whitespace">     </span><span class="mi">81</span> <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<span class="g g-Whitespace">     </span><span class="mi">82</span>     <span class="n">toml_config</span> <span class="o">=</span> <span class="n">tomlkit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="ne">---&gt; </span><span class="mi">84</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">toml_config</span><span class="p">,</span> <span class="n">config_path</span><span class="p">,</span> <span class="n">parallelism</span><span class="o">=</span><span class="n">parallelism</span><span class="p">)</span>
 
-<span class="nn">File ~/miniconda3/envs/test/lib/python3.11/site-packages/nrel/routee/compass/compass_app.py:124,</span> in <span class="ni">CompassApp.from_dict</span><span class="nt">(cls, config, working_dir, parallelism)</span>
-<span class="g g-Whitespace">    </span><span class="mi">122</span> <span class="n">path_str</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">working_dir</span><span class="o">.</span><span class="n">absolute</span><span class="p">())</span> <span class="k">if</span> <span class="n">working_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
-<span class="g g-Whitespace">    </span><span class="mi">123</span> <span class="n">toml_string</span> <span class="o">=</span> <span class="n">tomlkit</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-<span class="ne">--&gt; </span><span class="mi">124</span> <span class="n">app</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get_constructor</span><span class="p">()</span><span class="o">.</span><span class="n">_from_config_toml_string</span><span class="p">(</span><span class="n">toml_string</span><span class="p">,</span> <span class="n">path_str</span><span class="p">)</span>
-<span class="g g-Whitespace">    </span><span class="mi">125</span> <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
-
-<span class="nn">Exception: Error while creating CompassApp from config toml string: failure building traversal model: vehicle model missing 'model_key' field</span> in <span class="ni">'/home/runner/work/routee-compass/routee-compass/docs/examples/denver_co/vehicles/2010_Mazda_3_i-Stop.json' </span><span class="nt">(vehicle 'name' was replaced by 'model_key'; RouteE Powertrain V2 metadata.json files provide it)</span>
+building adjacencies: 100%|██████████| 48767/48767 [00:00&lt;00:00, 3438040.25it/s]
+building adjacencies: 100%|██████████| 48767/48767 [00:00&lt;00:00, 3432631.00it/s]
 </pre></div>
 </div>
 </div>
@@ -643,11 +632,105 @@ By default, the PHEV will run using battery energy exclusively (starting at <cod
 </pre></div>
 </div>
 </div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 2412.45it/s]
+
+applying input plugin 2: 100%|██████████| 6/6 [00:00&lt;00:00, 76462.34it/s]
+
+
+
+search: 100%|██████████| 6/6 [00:00&lt;00:00, 61.54it/s]
+</pre></div>
+</div>
+</div>
 </div>
 <p>First, let's review the state model to see what energy units we're using.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"route"</span><span class="p">][</span><span class="s2">"state_model"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'edge_grade': {'type': 'ratio',
+  'initial': 0.0,
+  'accumulator': False,
+  'output_unit': 'decimal',
+  'index': 0,
+  'name': 'edge_grade'},
+ 'edge_time': {'type': 'time',
+  'initial': 0.0,
+  'accumulator': False,
+  'output_unit': None,
+  'index': 1,
+  'name': 'edge_time'},
+ 'trip_energy_electric': {'type': 'energy',
+  'initial': 0.0,
+  'accumulator': True,
+  'output_unit': 'kilowatt_hours',
+  'index': 2,
+  'name': 'trip_energy_electric'},
+ 'battery_capacity': {'type': 'energy',
+  'initial': 216000000.0,
+  'accumulator': False,
+  'output_unit': 'kilowatt_hours',
+  'index': 3,
+  'name': 'battery_capacity'},
+ 'edge_turn_delay': {'type': 'time',
+  'initial': 0.0,
+  'accumulator': False,
+  'output_unit': 'seconds',
+  'index': 4,
+  'name': 'edge_turn_delay'},
+ 'edge_distance': {'type': 'distance',
+  'initial': 0.0,
+  'accumulator': False,
+  'output_unit': 'miles',
+  'index': 5,
+  'name': 'edge_distance'},
+ 'trip_elevation_gain': {'type': 'distance',
+  'initial': 0.0,
+  'accumulator': True,
+  'output_unit': 'miles',
+  'index': 6,
+  'name': 'trip_elevation_gain'},
+ 'trip_elevation_loss': {'type': 'distance',
+  'initial': 0.0,
+  'accumulator': True,
+  'output_unit': 'miles',
+  'index': 7,
+  'name': 'trip_elevation_loss'},
+ 'trip_soc': {'type': 'ratio',
+  'initial': 1.0,
+  'accumulator': True,
+  'output_unit': 'decimal',
+  'index': 8,
+  'name': 'trip_soc'},
+ 'trip_time': {'type': 'time',
+  'initial': 0.0,
+  'accumulator': True,
+  'output_unit': None,
+  'index': 9,
+  'name': 'trip_time'},
+ 'edge_energy_electric': {'type': 'energy',
+  'initial': 0.0,
+  'accumulator': False,
+  'output_unit': 'kilowatt_hours',
+  'index': 10,
+  'name': 'edge_energy_electric'},
+ 'trip_distance': {'type': 'distance',
+  'initial': 0.0,
+  'accumulator': True,
+  'output_unit': 'miles',
+  'index': 11,
+  'name': 'trip_distance'},
+ 'edge_speed': {'type': 'speed',
+  'initial': 0.0,
+  'accumulator': False,
+  'output_unit': 'miles/hour',
+  'index': 12,
+  'name': 'edge_speed'}}
 </pre></div>
 </div>
 </div>
@@ -692,6 +775,12 @@ We'll use gge as our unit and convert the electrical energy using a factor of 33
 </pre></div>
 </div>
 </div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/miniconda3/envs/test/lib/python3.11/site-packages/geopandas/geodataframe.py:2011: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  super().__setitem__(key, value)
+</pre></div>
+</div>
+</div>
 </div>
 <p>Next, we can look at the energy usage versus the route time, broken out by powertrain and route objective</p>
 <div class="cell docutils container">
@@ -705,6 +794,12 @@ We'll use gge as our unit and convert the electrical energy using a factor of 33
 <span class="p">)</span>
 </pre></div>
 </div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='route.traversal_summary.trip_time.value', ylabel='gge'&gt;
+</pre></div>
+</div>
+<img alt="../_images/81ada9473fcfcce88b180ebba959fc363a727da5052cedfdeeb1321e126a1fc5.png" src="../_images/81ada9473fcfcce88b180ebba959fc363a727da5052cedfdeeb1321e126a1fc5.png" />
 </div>
 </div>
 <p>Here, we see that the BEV and the PHEV use much less energy than the ICE alternative but all powertrains have a route that uses less energy and more time.</p>
@@ -727,6 +822,12 @@ We'll use gge as our unit and convert the electrical energy using a factor of 33
 </pre></div>
 </div>
 </div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='route.traversal_summary.trip_time.value', ylabel='route.cost.total_cost'&gt;
+</pre></div>
+</div>
+<img alt="../_images/db1480dad559f6d18d2f8451eb6c8bfba245ef60cb70a7ba5e3521f52a2c7f8b.png" src="../_images/db1480dad559f6d18d2f8451eb6c8bfba245ef60cb70a7ba5e3521f52a2c7f8b.png" />
+</div>
 </div>
 <p>Here, we notice that the ICE vehicle has the lowest costs and all powertrains save money on the optimal energy route.
 This would likely change based on our cost assumptions (for example if we assume that charging is done at home for a much lower cost of electricity)</p>
@@ -736,6 +837,12 @@ This would likely change based on our cost assumptions (for example if we assume
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">gdf</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"gge"</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Geodetic longitude [degree]', ylabel='Geodetic latitude [degree]'&gt;
+</pre></div>
+</div>
+<img alt="../_images/7064fb16723c26b0b99108ecef8b29296c0a5a984ee96ca18a04e02ee8ddcd4e.png" src="../_images/7064fb16723c26b0b99108ecef8b29296c0a5a984ee96ca18a04e02ee8ddcd4e.png" />
 </div>
 </div>
 </section>

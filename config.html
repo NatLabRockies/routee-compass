@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
     <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
@@ -243,8 +243,9 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="developers/build_the_docs.html">Build The Docs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="developers/contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="developers/rust_code_style.html">Rust Code Style</a></li>
-<li class="toctree-l1"><a class="reference internal" href="developers/troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="developers/troubleshooting_macos_installation.html">Troubleshooting MacOS Installation</a></li>
 </ul>
 
     </div>
@@ -472,14 +473,7 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#system">System</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#parallelism">Parallelism</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#json-files">JSON files</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#csv-files">CSV files</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#parquet-files">Parquet files</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#multiple-file-targets-for-csv-json-jsonl">Multiple file targets for CSV/JSON/JSONL</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#multiple-output-configurations">Multiple output configurations</a></li>
-</ul>
-</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a></li>
 </ul>
 </li>
 </ul>
@@ -570,8 +564,8 @@ We added some annotations to describe the different sections:</p>
 <span class="c1"># here, we specify which vehicles to make available at query time</span>
 <span class="c1"># if you wanted to add more models, you would make a new [[search.traversal.models.vehicles]] section.</span>
 <span class="k">[[search.traversal.models.vehicles]]</span>
-<span class="c1"># the key that selects this model from a query's "model_key" field</span>
-<span class="n">model_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2012_Ford_Focus"</span>
+<span class="c1"># the name of the model that can be passed in from a query as "model_name"</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2012_Ford_Focus"</span>
 <span class="c1"># the type of the vehicle, currently either:</span>
 <span class="c1"># - "ice" i.e. Internal Combustion Engine (ICE)</span>
 <span class="c1"># - "bev" i.e. Battery Electric Vehicle (BEV)</span>
@@ -858,8 +852,8 @@ Here are the default traversal models that come with the <code class="docutils l
 <span class="c1"># here, we specify which vehicles to make available at query time</span>
 <span class="c1"># if you wanted to add more models, you would make a new [[traversal.models.vehicles]] section.</span>
 <span class="k">[[search.traversal.models.vehicles]]</span>
-<span class="c1"># the key that selects this model from a query's "model_key" field</span>
-<span class="n">model_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2012_Ford_Focus"</span>
+<span class="c1"># the name of the model that can be passed in from a query as "model_name"</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2012_Ford_Focus"</span>
 <span class="c1"># the type of the vehicle, currently either:</span>
 <span class="c1"># - "ice" i.e. Internal Combustion Engine (ICE)</span>
 <span class="c1"># - "bev" i.e. Battery Electric Vehicle (BEV)</span>
@@ -910,7 +904,7 @@ Both queries and results are valid json objects and so a plugin takes in a json 
 <span class="w">  </span><span class="nt">"origin_y"</span><span class="p">:</span><span class="w"> </span><span class="mf">39.72657</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"destination_x"</span><span class="p">:</span><span class="w"> </span><span class="mf">-105.234964</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"destination_y"</span><span class="p">:</span><span class="w"> </span><span class="mf">39.768477</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"model_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016_TOYOTA_Camry_4cyl_2WD"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016_TOYOTA_Camry_4cyl_2WD"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"grid_search"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"test_cases"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">      </span><span class="p">{</span>
@@ -943,7 +937,7 @@ Both queries and results are valid json objects and so a plugin takes in a json 
 <span class="w">    </span><span class="nt">"origin_y"</span><span class="p">:</span><span class="w"> </span><span class="mf">39.72657</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"destination_x"</span><span class="p">:</span><span class="w"> </span><span class="mf">-105.234964</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"destination_y"</span><span class="p">:</span><span class="w"> </span><span class="mf">39.768477</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"model_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016_TOYOTA_Camry_4cyl_2WD"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016_TOYOTA_Camry_4cyl_2WD"</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"shortest_time"</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"weights"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"trip_distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
@@ -959,7 +953,7 @@ Both queries and results are valid json objects and so a plugin takes in a json 
 <span class="w">    </span><span class="nt">"destination_x"</span><span class="p">:</span><span class="w"> </span><span class="mf">-105.234964</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"destination_y"</span><span class="p">:</span><span class="w"> </span><span class="mf">39.768477</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"least_energy"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"model_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016_TOYOTA_Camry_4cyl_2WD"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2016_TOYOTA_Camry_4cyl_2WD"</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"weights"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"trip_distance"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"trip_time"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
@@ -1213,7 +1207,7 @@ The <code class="docutils literal notranslate"><span class="pre">tree</span></co
 <p>Output to JSON:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[system.response_output_policy]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">filepath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.json"</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.json"</span>
 <span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"json"</span><span class="p">,</span><span class="w"> </span><span class="n">newline_delimited</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
 
 <span class="c1"># append to an existing file (default)</span>
@@ -1228,97 +1222,47 @@ The <code class="docutils literal notranslate"><span class="pre">tree</span></co
 <span class="c1"># file_flush_rate = 100</span>
 </pre></div>
 </div>
-<section id="json-files">
-<h4>JSON files<a class="headerlink" href="#json-files" title="Link to this heading">#</a></h4>
 <p>Output to JSON in newline-delimited format:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[system.response_output_policy]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">filepath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.jsonl"</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.jsonl"</span>
 <span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"json"</span><span class="p">,</span><span class="w"> </span><span class="n">newline_delimited</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
 </pre></div>
 </div>
-<p>or output a valid JSON value with <code class="docutils literal notranslate"><span class="pre">newline_delimited</span> <span class="pre">=</span> <span class="pre">false</span></code>.</p>
-</section>
-<section id="csv-files">
-<h4>CSV files<a class="headerlink" href="#csv-files" title="Link to this heading">#</a></h4>
 <p>Output to CSV. This requires a mapping from JSON path to CSV column.</p>
 <p><em>note: when running Compass in &quot;chunking&quot; mode, always set sorted to <code class="docutils literal notranslate"><span class="pre">true</span></code> so that
 subsequent chunks always share the same CSV header ordering.</em></p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[system.response_output_policy]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">filepath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.csv"</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.csv"</span>
 <span class="k">[system.response_output_policy.format]</span>
-<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"csv"</span>
 <span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="k">[system.response_output_policy.format.mapping]</span>
 <span class="n">olon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_x"</span>
 <span class="n">olat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_y"</span>
 <span class="n">dlon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_x"</span>
 <span class="n">dlat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_y"</span>
-<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"info.runtime.total"</span>
-<span class="n">ram_mb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"info.ram_mib"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"search_app_runtime"</span>
+<span class="n">ram_mb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"search_result_size_mib"</span>
 <span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"error"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"route.traversal_summary.trip_time"</span>
 <span class="n">total_cost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"route.cost.total_cost"</span>
 </pre></div>
 </div>
-</section>
-<section id="parquet-files">
-<h4>Parquet files<a class="headerlink" href="#parquet-files" title="Link to this heading">#</a></h4>
-<p>Similar to CSV, this requires a mapping from JSON path to a parquet column. Provides concurrent write support, useful for large jobs.</p>
-<p><em>note: does not use Parquet partitioning.</em></p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[system.response_output_policy]</span>
-<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">filepath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.parquet"</span>
-<span class="k">[system.response_output_policy.format]</span>
-<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"parquet"</span>
-<span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="k">[system.response_output_policy.format.mapping]</span>
-<span class="n">olon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_x"</span>
-<span class="n">olat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_y"</span>
-<span class="n">dlon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_x"</span>
-<span class="n">dlat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_y"</span>
-<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"info.runtime.total"</span>
-<span class="n">ram_mb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"info.ram_mib"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"error"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"route.traversal_summary.trip_time"</span>
-<span class="n">total_cost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"route.cost.total_cost"</span>
-</pre></div>
-</div>
-</section>
-<section id="multiple-file-targets-for-csv-json-jsonl">
-<h4>Multiple file targets for CSV/JSON/JSONL<a class="headerlink" href="#multiple-file-targets-for-csv-json-jsonl" title="Link to this heading">#</a></h4>
-<p>Writing to a pool of flat output files in CSV, JSON, or JSONL format is also possible. Similar to Parquet, concurrent writes are supported, which speeds up runtimes for large runs especially where each result contains a large amount of information.</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[system.response_output_policy]</span>
-<span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"directory"</span>
-<span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"output/"</span>
-<span class="n">prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"data"</span><span class="w"> </span><span class="c1"># optional, defaults to "part"</span>
-<span class="c1"># # sets the number of output file parts.</span>
-<span class="c1"># # if not provided, the number of parallel threads used by Compass is used.</span>
-<span class="c1"># concurrency = 8</span>
-<span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"json"</span><span class="p">,</span><span class="w"> </span><span class="n">newline_delimited</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
-<span class="c1"># # other optional arguments:</span>
-<span class="c1"># file_flush_rate = 50</span>
-<span class="c1"># write_mode = "append" </span>
-</pre></div>
-</div>
-</section>
-<section id="multiple-output-configurations">
-<h4>Multiple output configurations<a class="headerlink" href="#multiple-output-configurations" title="Link to this heading">#</a></h4>
-<p>Multiple output types are supported. Here, the complete output as JSON is
-preserved, while a CSV contains a high-level summary. An additional CSV file
-contains only errors.</p>
+<p>Multiple output files are supported. Here, the complete output as JSON is
+preserved, while a CSV contains a high-level summary. An additional file
+contains any errors.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[system.response_output_policy]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"combined"</span>
 
 <span class="k">[[system.response_output_policy.policies]]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.jsonl"</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result.jsonl"</span>
 <span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"json"</span><span class="p">,</span><span class="w"> </span><span class="n">newline_delimited</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
 
 <span class="k">[[system.response_output_policy.policies]]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"summary.csv"</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"summary.csv"</span>
 <span class="k">[system.response_output_policy.policies.format]</span>
 <span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="k">[system.response_output_policy.policies.format.mapping]</span>
@@ -1326,24 +1270,27 @@ contains only errors.</p>
 <span class="n">olat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_y"</span>
 <span class="n">dlon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_x"</span>
 <span class="n">dlat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_y"</span>
-<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"info.runtime.total"</span>
-<span class="n">ram_mb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"info.ram_mib"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"search_app_runtime"</span>
+<span class="n">ram_mb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"search_result_size_mib"</span>
 <span class="n">time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"route.traversal_summary.trip_time"</span>
 <span class="n">total_cost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"route.cost.total_cost"</span>
 <span class="c1"># add other relevant summary columns here</span>
 
 <span class="k">[[system.response_output_policy.policies]]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
-<span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"errors.csv"</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"errors.csv"</span>
 <span class="k">[system.response_output_policy.policies.format]</span>
 <span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"csv"</span>
 <span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="k">[system.response_output_policy.policies.format.mapping]</span>
 <span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.name"</span><span class="w">  </span><span class="c1"># any keys on queries are available here</span>
+<span class="n">olon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_x"</span>
+<span class="n">olat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.origin_y"</span>
+<span class="n">dlon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_x"</span>
+<span class="n">dlat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"request.destination_y"</span>
 <span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"error"</span><span class="w"> </span><span class="p">}</span>
 </pre></div>
 </div>
-</section>
 </section>
 </section>
 </section>
@@ -1449,14 +1396,7 @@ contains only errors.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#system">System</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#parallelism">Parallelism</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#json-files">JSON files</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#csv-files">CSV files</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#parquet-files">Parquet files</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#multiple-file-targets-for-csv-json-jsonl">Multiple file targets for CSV/JSON/JSONL</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#multiple-output-configurations">Multiple output configurations</a></li>
-</ul>
-</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a></li>
 </ul>
 </li>
 </ul>

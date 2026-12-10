@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
     <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
@@ -243,8 +243,9 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Developers</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../developers/build_the_docs.html">Build The Docs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developers/contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../developers/rust_code_style.html">Rust Code Style</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../developers/troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developers/troubleshooting_macos_installation.html">Troubleshooting MacOS Installation</a></li>
 </ul>
 
     </div>
@@ -458,9 +459,15 @@ and assumes that we've already downloaded a road network,
 so be sure to check that one out first.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">nrel.routee.compass</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompassApp</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">nrel.routee.compass</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompassApp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>INFO:numexpr.utils:NumExpr defaulting to 4 threads.
 </pre></div>
 </div>
 </div>
@@ -474,24 +481,11 @@ that includes a traversal model that injects ambient temperature.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output traceback highlight-ipythontb notranslate"><div class="highlight"><pre><span></span><span class="gt">---------------------------------------------------------------------------</span>
-<span class="ne">Exception</span><span class="g g-Whitespace">                                 </span>Traceback (most recent call last)
-<span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
-<span class="ne">----&gt; </span><span class="mi">1</span> <span class="n">app</span> <span class="o">=</span> <span class="n">CompassApp</span><span class="o">.</span><span class="n">from_config_file</span><span class="p">(</span><span class="s2">"./denver_co/osm_default_temperature.toml"</span><span class="p">)</span>
-<span class="g g-Whitespace">      </span><span class="mi">2</span> 
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>graph edge list 0: /home/runner/work/routee-compass/routee-compass/docs/examples/denver_co/edges-compass.csv.gz: 48767it [00:00, 1783861.50it/s]
 
-<span class="nn">File ~/miniconda3/envs/test/lib/python3.11/site-packages/nrel/routee/compass/compass_app.py:84,</span> in <span class="ni">CompassApp.from_config_file</span><span class="nt">(cls, config_file, parallelism)</span>
-<span class="g g-Whitespace">     </span><span class="mi">81</span> <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<span class="g g-Whitespace">     </span><span class="mi">82</span>     <span class="n">toml_config</span> <span class="o">=</span> <span class="n">tomlkit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="ne">---&gt; </span><span class="mi">84</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">toml_config</span><span class="p">,</span> <span class="n">config_path</span><span class="p">,</span> <span class="n">parallelism</span><span class="o">=</span><span class="n">parallelism</span><span class="p">)</span>
 
-<span class="nn">File ~/miniconda3/envs/test/lib/python3.11/site-packages/nrel/routee/compass/compass_app.py:124,</span> in <span class="ni">CompassApp.from_dict</span><span class="nt">(cls, config, working_dir, parallelism)</span>
-<span class="g g-Whitespace">    </span><span class="mi">122</span> <span class="n">path_str</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">working_dir</span><span class="o">.</span><span class="n">absolute</span><span class="p">())</span> <span class="k">if</span> <span class="n">working_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
-<span class="g g-Whitespace">    </span><span class="mi">123</span> <span class="n">toml_string</span> <span class="o">=</span> <span class="n">tomlkit</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-<span class="ne">--&gt; </span><span class="mi">124</span> <span class="n">app</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get_constructor</span><span class="p">()</span><span class="o">.</span><span class="n">_from_config_toml_string</span><span class="p">(</span><span class="n">toml_string</span><span class="p">,</span> <span class="n">path_str</span><span class="p">)</span>
-<span class="g g-Whitespace">    </span><span class="mi">125</span> <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
-
-<span class="nn">Exception: Error while creating CompassApp from config toml string: failure building traversal model: vehicle model missing 'model_key' field</span> in <span class="ni">'/home/runner/work/routee-compass/routee-compass/docs/examples/denver_co/vehicles/2016_Nissan_Leaf_30_kWh_Steady_Thermal.json' </span><span class="nt">(vehicle 'name' was replaced by 'model_key'; RouteE Powertrain V2 metadata.json files provide it)</span>
+building adjacencies: 100%|██████████| 48767/48767 [00:00&lt;00:00, 3712442.25it/s]
+building adjacencies: 100%|██████████| 48767/48767 [00:00&lt;00:00, 3706771.25it/s]
 </pre></div>
 </div>
 </div>
@@ -523,6 +517,21 @@ mild ambient temperature considerations and search for the shortest time route.<
     <span class="nb">print</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"Ambient Temperature: </span><span class="si">{</span><span class="n">query</span><span class="p">[</span><span class="s1">'ambient_temperature'</span><span class="p">][</span><span class="s1">'value'</span><span class="p">]</span><span class="si">}</span><span class="s2"> F, Trip Energy: </span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2"> kWh"</span>
     <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Ambient Temperature: 72 F, Trip Energy: 2.05 kWh
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 3111.89it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 536768.69it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 27.89it/s]
 </pre></div>
 </div>
 </div>
@@ -565,6 +574,86 @@ with different temperature settings.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 143822.81it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1148105.62it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 27.72it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 199640.66it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1314060.38it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.67it/s]
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Ambient Temperature: 0 F, Trip Energy: 2.901 kWh
+Ambient Temperature: 15 F, Trip Energy: 2.889 kWh
+Ambient Temperature: 32 F, Trip Energy: 2.601 kWh
+Ambient Temperature: 50 F, Trip Energy: 2.188 kWh
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 132555.67it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1216545.00it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.48it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 251445.83it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1295336.75it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 25.68it/s]
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Ambient Temperature: 72 F, Trip Energy: 2.05 kWh
+Ambient Temperature: 90 F, Trip Energy: 2.051 kWh
+Ambient Temperature: 110 F, Trip Energy: 2.088 kWh
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 220799.30it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1203369.38it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.45it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 226860.25it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1490313.00it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.46it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 206228.08it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1248439.50it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.02it/s]
+</pre></div>
+</div>
+<img alt="../_images/1b50e37b3232ee8561feba971666fe27ec679e90027b23be831f7368e84257f9.png" src="../_images/1b50e37b3232ee8561feba971666fe27ec679e90027b23be831f7368e84257f9.png" />
 </div>
 </div>
 <p>Next, let's take a look at the 2022 Tesla Model 3 and the 2020 Chevy Bolt and compare their energy consumption across the same range of ambient temperatures.</p>
@@ -616,6 +705,162 @@ with different temperature settings.</p>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 130140.55it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1108647.38it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.25it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 227894.27it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1424501.38it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.53it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 238208.66it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1406469.75it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.70it/s]
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 0 F, Trip Energy: 2.873 kWh
+Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 15 F, Trip Energy: 2.547 kWh
+Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 32 F, Trip Energy: 2.088 kWh
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 241662.64it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1386962.62it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.32it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 222321.02it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1231527.12it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.51it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 243427.45it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1386962.62it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.45it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 222271.61it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1201923.00it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.32it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 242306.77it/s]
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 50 F, Trip Energy: 1.921 kWh
+Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 72 F, Trip Energy: 1.904 kWh
+Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 90 F, Trip Energy: 1.905 kWh
+Model: 2022_Tesla_Model_3_RWD_Steady_Thermal, Ambient Temperature: 110 F, Trip Energy: 1.973 kWh
+Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 0 F, Trip Energy: 2.966 kWh
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1366120.25it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.04it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 243427.45it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1426533.62it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.79it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 235404.89it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1490313.00it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.43it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 193798.45it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1278772.38it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.16it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 223264.12it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1490313.00it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.44it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 69458.91it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1466275.62it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 28.41it/s]
+
+
+applying input plugin 1: 100%|██████████| 1/1 [00:00&lt;00:00, 245821.03it/s]
+
+applying input plugin 2: 100%|██████████| 1/1 [00:00&lt;00:00, 1536098.38it/s]
+
+
+
+search: 100%|██████████| 1/1 [00:00&lt;00:00, 27.86it/s]
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 15 F, Trip Energy: 2.94 kWh
+Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 32 F, Trip Energy: 2.562 kWh
+Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 50 F, Trip Energy: 2.04 kWh
+Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 72 F, Trip Energy: 1.828 kWh
+Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 90 F, Trip Energy: 1.829 kWh
+Model: 2020_Chevrolet_Bolt_EV_Steady_Thermal, Ambient Temperature: 110 F, Trip Energy: 1.879 kWh
+</pre></div>
+</div>
+<img alt="../_images/4ee63ecc27eeff1be49136457232e6d719794c8617db726acc1bbb37ebd0ee74.png" src="../_images/4ee63ecc27eeff1be49136457232e6d719794c8617db726acc1bbb37ebd0ee74.png" />
 </div>
 </div>
 </section>

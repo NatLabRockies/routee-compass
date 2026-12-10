@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1793896595345,
+  "lastUpdate": 1796927059035,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4679,6 +4679,298 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2681332,
             "range": "± 119852",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2eed2bd6083ff447ed04ffcc1f1e53b459b0a8f6",
+          "message": "Merge pull request #604 from bhaskargurram-ai/fix/489-deterministic-state-order\n\nMake state model ordering and JSON output deterministic",
+          "timestamp": "2026-11-10T14:23:08-07:00",
+          "tree_id": "9a46ad81cd4c7756f34d2fa68633c0e1bef5d724",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/2eed2bd6083ff447ed04ffcc1f1e53b459b0a8f6"
+        },
+        "date": 1794346789679,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2169853,
+            "range": "± 89332",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b7548bbe6004b36c0da5737c432821c9aa8e025c",
+          "message": "Merge pull request #595 from NatLabRockies/rjf/dependabot-rstar\n\nrstar minor bump",
+          "timestamp": "2026-11-10T14:23:36-07:00",
+          "tree_id": "ed55e56445ca4e1d160a1f2c77c64c13034cd8bd",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/b7548bbe6004b36c0da5737c432821c9aa8e025c"
+        },
+        "date": 1794347043900,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2726312,
+            "range": "± 101632",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b95915fefb59b435c79991fa456fa408d3f12bb1",
+          "message": "Merge pull request #601 from NatLabRockies/rjf/onnx-session-pools\n\nRjf/onnx session pools",
+          "timestamp": "2026-11-11T12:55:43-07:00",
+          "tree_id": "3c930adc873b4f4375f45aa803168705246a2797",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/b95915fefb59b435c79991fa456fa408d3f12bb1"
+        },
+        "date": 1794427258786,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2832222,
+            "range": "± 171070",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4a77375b0c3f11d91116c0799672550070949ddb",
+          "message": "Merge pull request #603 from NatLabRockies/dependabot/cargo/rust/rstar-0.14.0\n\nUpdate rstar requirement from 0.13.0 to 0.14.0 in /rust",
+          "timestamp": "2026-11-11T12:56:23-07:00",
+          "tree_id": "0bd55b194328595d0f81798baffa7e05bbbacafa",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/4a77375b0c3f11d91116c0799672550070949ddb"
+        },
+        "date": 1794427456451,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2202753,
+            "range": "± 83839",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2ea3dacab7c43e351a008348cf3d5636d8e1a940",
+          "message": "Merge pull request #608 from NatLabRockies/rjf/flexible-fieldnames-for-default-models\n\nRjf/flexible fieldnames for default models",
+          "timestamp": "2026-11-30T12:30:24-07:00",
+          "tree_id": "0142014835bc69cfe3e3b6f4d23cb17419918b2e",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/2ea3dacab7c43e351a008348cf3d5636d8e1a940"
+        },
+        "date": 1796067681727,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2231379,
+            "range": "± 133422",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "9f618eab369c96cdea204c9639450986e654d885",
+          "message": "Deploy docs from the latest release; check docs on main/PRs\n\nThe docs site was rebuilt from main on every docs/** push. Since the\nPowertrainV2 config change, every example notebook fails to execute on\nmain, but jupyter-book only reports this as a warning, so the build\n\"succeeded\" and the broken notebooks were published.\n\n- docs-build.yaml (new, reusable): builds the book and fails if any\n  notebook failed to execute (detected via myst-nb's reports/*.err.log,\n  which also works for older release tags). Runs as a check on PRs and\n  pushes to main touching docs/, python/, rust/ or pyproject.toml.\n- deploy-docs.yaml: now triggered by published (non-pre) releases or\n  manually; builds from the release tag (or latest release / a given\n  tag on manual runs) via docs-build.yaml, then deploys with the\n  benchmark results as before. A release whose notebooks fail is not\n  deployed.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T16:39:47-07:00",
+          "tree_id": "683e6514d026fbdecee9017c2cb29c7d2c0cbed4",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/9f618eab369c96cdea204c9639450986e654d885"
+        },
+        "date": 1796859933781,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2165538,
+            "range": "± 41928",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "robfitzgerald@gmail.com",
+            "name": "Rob Fitzgerald",
+            "username": "robfitzgerald"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "31a3fd51027e687fe7d090c469bf81ae4cd14d48",
+          "message": "Merge pull request #610 from NatLabRockies/rjf/shutil-copyfile\n\nReplace `shutil.copy` with `shutil.copyfile` in generate_dataset.py",
+          "timestamp": "2026-12-09T16:45:16-07:00",
+          "tree_id": "46ce0395740761d7b6058bf401c93663f4d8121d",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/31a3fd51027e687fe7d090c469bf81ae4cd14d48"
+        },
+        "date": 1796860377758,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2206989,
+            "range": "± 51424",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "695c3950ce6796efe34a50b410733ad89c9e43a0",
+          "message": "Fix docs notebook check failing when all notebooks succeed\n\nThe reports/ folder is only written when a notebook fails. The step's\nshell runs with errexit and pipefail, so `find` on the missing folder\nended the step with exit 1 before printing anything. This blocked the\nmanual deploy from v0.19.5 even though all five notebooks executed.\n\nOnly search reports/ when it exists.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T17:17:26-07:00",
+          "tree_id": "6bbeadacde435df4abe56414620e05c92e2f10e0",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/695c3950ce6796efe34a50b410733ad89c9e43a0"
+        },
+        "date": 1796862391366,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 1704513,
+            "range": "± 91294",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "8d6404cdcabad42a1520ef69ce50bdd86b1e55b8",
+          "message": "Cache example downloads between docs builds\n\nThe docs examples download an OSM network from the public Overpass API,\nUSGS elevation tiles and RouteE Powertrain models on every build. A 502\nfrom Overpass (\"at capacity\") failed notebook 01, and 02-05 failed with\nit because they read the dataset 01 writes.\n\nOSMnx and generate_compass_dataset already keep these downloads in\ndocs/examples/cache/ (~300 MB). Restore that folder from the most recent\ncache before building, and save it afterwards (also when a notebook\nfailed) whenever its contents changed. PR runs restore but don't save.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T10:45:29-07:00",
+          "tree_id": "e65a0282da2db8e7cfac6454ed72d9520fc2f012",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/8d6404cdcabad42a1520ef69ce50bdd86b1e55b8"
+        },
+        "date": 1796925046370,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2622605,
+            "range": "± 245932",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "a6e4123220a1724dc1a9d9fba05d0d53932baac4",
+          "message": "Run docs notebook check in a plain bash shell\n\nWith the download cache, all five v0.19.5 notebooks executed and the\ncheck printed \"All notebooks executed successfully.\", yet the step\nended with exit code 1. The job's `bash -el` login shell turned the\nexplicit `exit 0` into a failure (and earlier, via pipefail, a `find`\non the missing reports folder).\n\nThe step doesn't need conda, so run it with `shell: bash` (non-login,\nno profile), and let the success path reach the end of the script\nwithout calling `exit`.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T11:13:53-07:00",
+          "tree_id": "2c478baed9b291878f809151c0f7002225f4adb0",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/a6e4123220a1724dc1a9d9fba05d0d53932baac4"
+        },
+        "date": 1796927057956,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 1687272,
+            "range": "± 64031",
             "unit": "ns/iter"
           }
         ]
