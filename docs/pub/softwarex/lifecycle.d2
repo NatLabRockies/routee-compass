@@ -1,0 +1,151 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+direction: down
+
+classes: {
+  phase_box: {
+    label.near: outside-top-left
+    style: {
+      fill: "#FAFAFA"
+      stroke: "#90A4AE"
+      stroke-dash: 4
+      border-radius: 8
+      font-size: 20
+      bold: true
+    }
+  }
+  ephemeral: {
+    shape: document
+    style: {
+      fill: "#E3F2FD"
+      stroke: "#1976D2"
+      border-radius: 4
+      font-size: 16
+    }
+  }
+  builder: {
+    shape: rectangle
+    style: {
+      fill: "#EDE7F6"
+      stroke: "#5E35B1"
+      border-radius: 6
+      font-size: 16
+    }
+  }
+  shared_ro: {
+    shape: rectangle
+    style: {
+      fill: "#FFF8E1"
+      stroke: "#F57F17"
+      stroke-width: 2
+      border-radius: 6
+      font-size: 16
+    }
+  }
+  thread_box: {
+    label.near: top-left
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#546E7A"
+      border-radius: 6
+      font-size: 16
+    }
+  }
+  thread_local: {
+    shape: rectangle
+    style: {
+      fill: "#E8F5E9"
+      stroke: "#2E7D32"
+      border-radius: 6
+      font-size: 15
+    }
+  }
+  batch_layer: {
+    label.near: outside-top-left
+    style: {
+      fill: "#F5F7F8"
+      stroke: "#78909C"
+      stroke-dash: 3
+      border-radius: 8
+      multiple: true
+      font-size: 18
+    }
+  }
+  edge_build: {
+    style: {
+      stroke: "#5E35B1"
+      stroke-width: 2
+      font-size: 14
+    }
+  }
+  edge_ro: {
+    style: {
+      stroke: "#F57F17"
+      stroke-width: 2
+      stroke-dash: 4
+      font-size: 14
+    }
+  }
+  edge_local: {
+    style: {
+      stroke: "#2E7D32"
+      stroke-width: 2
+      font-size: 14
+    }
+  }
+}
+
+init: "1. App Initialization (Once)" {
+  class: phase_box
+  direction: right
+  config: "Config\n(TOML)" { class: ephemeral }
+  builders: "Builders\n(Load & Precompute)" { class: builder }
+  config -> builders: { class: edge_build }
+}
+
+standby: "2. Standby: Shared Read-Only State" {
+  class: phase_box
+  services: "Services\n(Traversal, Constraint, Cost, Label)" { class: shared_ro }
+  assets: "Heavy-Duty Read-Only Assets\n(Graph, MapModel, Base State)" { class: shared_ro }
+}
+
+batches: "3. Parallel Execution (Batches 1 .. N)" {
+  class: batch_layer
+
+  t1: "Worker Thread 1" {
+    class: thread_box
+    q1: "Query" { class: ephemeral }
+    models1: "Models\n(Query-Parameterized)" { class: thread_local }
+    search1: "Graph Search\n(Thread-Local Stack & Heap)" { class: thread_local }
+    out1: "Route / Tree\nResult" { class: ephemeral }
+
+    q1 -> models1: "build(query)" { class: edge_local }
+    models1 -> search1: { class: edge_local }
+    search1 -> out1: { class: edge_local }
+  }
+
+  t2: "Worker Thread k" {
+    class: thread_box
+    q2: "Query" { class: ephemeral }
+    models2: "Models\n(Query-Parameterized)" { class: thread_local }
+    search2: "Graph Search\n(Thread-Local Stack & Heap)" { class: thread_local }
+    out2: "Route / Tree\nResult" { class: ephemeral }
+
+    q2 -> models2: "build(query)" { class: edge_local }
+    models2 -> search2: { class: edge_local }
+    search2 -> out2: { class: edge_local }
+  }
+}
+
+init.builders -> standby.services: "instantiate" { class: edge_build }
+init.builders -> standby.assets: "load" { class: edge_build }
+
+standby.services -> batches.t1.models1: "read-only" { class: edge_ro }
+standby.services -> batches.t2.models2: "read-only" { class: edge_ro }
+
+standby.assets -> batches.t1.search1: "read-only" { class: edge_ro }
+standby.assets -> batches.t2.search2: "read-only" { class: edge_ro }
