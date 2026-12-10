@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796925046958,
+  "lastUpdate": 1796927059035,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4943,6 +4943,34 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2622605,
             "range": "± 245932",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "a6e4123220a1724dc1a9d9fba05d0d53932baac4",
+          "message": "Run docs notebook check in a plain bash shell\n\nWith the download cache, all five v0.19.5 notebooks executed and the\ncheck printed \"All notebooks executed successfully.\", yet the step\nended with exit code 1. The job's `bash -el` login shell turned the\nexplicit `exit 0` into a failure (and earlier, via pipefail, a `find`\non the missing reports folder).\n\nThe step doesn't need conda, so run it with `shell: bash` (non-login,\nno profile), and let the success path reach the end of the script\nwithout calling `exit`.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T11:13:53-07:00",
+          "tree_id": "2c478baed9b291878f809151c0f7002225f4adb0",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/a6e4123220a1724dc1a9d9fba05d0d53932baac4"
+        },
+        "date": 1796927057956,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 1687272,
+            "range": "± 64031",
             "unit": "ns/iter"
           }
         ]
