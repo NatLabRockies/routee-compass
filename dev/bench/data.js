@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796860378533,
+  "lastUpdate": 1796862392011,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4887,6 +4887,34 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2206989,
             "range": "± 51424",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "committer": {
+            "email": "Nicholas.Reinicke@nrel.gov",
+            "name": "Nicholas Reinicke"
+          },
+          "distinct": true,
+          "id": "695c3950ce6796efe34a50b410733ad89c9e43a0",
+          "message": "Fix docs notebook check failing when all notebooks succeed\n\nThe reports/ folder is only written when a notebook fails. The step's\nshell runs with errexit and pipefail, so `find` on the missing folder\nended the step with exit 1 before printing anything. This blocked the\nmanual deploy from v0.19.5 even though all five notebooks executed.\n\nOnly search reports/ when it exists.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T17:17:26-07:00",
+          "tree_id": "6bbeadacde435df4abe56414620e05c92e2f10e0",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/695c3950ce6796efe34a50b410733ad89c9e43a0"
+        },
+        "date": 1796862391366,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 1704513,
+            "range": "± 91294",
             "unit": "ns/iter"
           }
         ]
