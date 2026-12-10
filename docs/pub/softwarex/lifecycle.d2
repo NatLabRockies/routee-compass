@@ -5,6 +5,9 @@ vars: {
 }
 
 direction: right
+grid-rows: 1
+grid-columns: 3
+horizontal-gap: 80
 
 classes: {
   phase_box: {
@@ -29,8 +32,15 @@ classes: {
       bold: true
     }
   }
+  spacer_box: {
+    label: ""
+    style: {
+      fill: transparent
+      stroke: transparent
+    }
+  }
   thread_stack: {
-    label.near: outside-top-left
+    label.near: outside-bottom-left
     style: {
       fill: "#FFFFFF"
       stroke: "#455A64"
@@ -43,6 +53,7 @@ classes: {
   }
   ephemeral: {
     shape: document
+    height: 76
     style: {
       fill: "#E3F2FD"
       stroke: "#1976D2"
@@ -52,6 +63,7 @@ classes: {
   }
   builder: {
     shape: rectangle
+    height: 76
     style: {
       fill: "#EDE7F6"
       stroke: "#5E35B1"
@@ -61,6 +73,7 @@ classes: {
   }
   shared_ro: {
     shape: rectangle
+    height: 76
     style: {
       fill: "#FFF8E1"
       stroke: "#F57F17"
@@ -71,6 +84,7 @@ classes: {
   }
   thread_local: {
     shape: rectangle
+    height: 76
     style: {
       fill: "#E8F5E9"
       stroke: "#2E7D32"
@@ -104,37 +118,49 @@ classes: {
 
 init: "1. App Initialization (Once)" {
   class: phase_box
-  direction: down
-  config: "Config\n(TOML)" { class: ephemeral }
-  builders: "Builders\n(Load & Precompute)" { class: builder }
-  config -> builders: { class: edge_build }
+  inner: {
+    class: spacer_box
+    grid-rows: 2
+    grid-columns: 1
+    grid-gap: 40
+    builders: "Builders\n(Extensible)" { class: builder }
+    config: "Config\n(TOML)" { class: ephemeral }
+    config -> builders: { class: edge_build }
+  }
 }
 
-standby: "2. Standby: Shared Read-Only Assets" {
+standby: "2. Standby: Shared Read-Only" {
   class: phase_box
-  direction: down
-  services: "Model Services\n(Traversal, Constraint, Cost, Label)" { class: shared_ro }
-  spatial: "Core Spatial Assets\n(Graph, MapModel, Base State)" { class: shared_ro }
+  inner: {
+    class: spacer_box
+    grid-rows: 2
+    grid-columns: 1
+    grid-gap: 40
+    services: "Services" { class: shared_ro }
+    static_assets: "Static Assets" { class: shared_ro }
+  }
 }
 
 batches: "3. Parallel Execution (Batches 1 .. N)" {
   class: batch_frame
   threads: "Worker Threads (1 .. k)" {
     class: thread_stack
-    direction: right
-    query: "Query" { class: ephemeral }
+    grid-rows: 2
+    grid-columns: 2
+    grid-gap: 40
     models: "Models\n(Query-Parameterized)" { class: thread_local }
+    query: "Query" { class: ephemeral }
     search: "Graph Search\n(Thread-Local Stack & Heap)" { class: thread_local }
     result: "Route / Tree\nResult" { class: ephemeral }
 
-    query -> models: "build(query)" { class: edge_local }
+    query -> models: { class: edge_local }
     models -> search: { class: edge_local }
     search -> result: { class: edge_local }
   }
 }
 
-init.builders -> standby.services: "instantiate" { class: edge_build }
-init.builders -> standby.spatial: "load" { class: edge_build }
+init.inner.builders -> standby.inner.services: "build" { class: edge_build }
+init.inner.config -> standby.inner.static_assets: "load" { class: edge_build }
 
-standby.services -> batches.threads.models: "read-only" { class: edge_ro }
-standby.spatial -> batches.threads.search: "read-only" { class: edge_ro }
+standby.inner.services -> batches.threads.models: "build (read-only)" { class: edge_ro }
+standby.inner.static_assets -> batches.threads.search: "read-only" { class: edge_ro }
