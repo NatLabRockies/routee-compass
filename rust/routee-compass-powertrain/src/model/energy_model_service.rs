@@ -33,7 +33,7 @@ impl TraversalModelService for EnergyModelService {
         let model_key = parameters.get(MODEL_KEY).ok_or_else(|| {
             let hint = if parameters.get(RENAMED_QUERY_KEY).is_some() {
                 format!(
-                    " ('{RENAMED_QUERY_KEY}' was renamed to '{MODEL_KEY}' for RouteE Powertrain V2 models; values are now V2 model keys, e.g. 'toyota/camry_ice/2016/rf_base_67ae9982')"
+                    " ('{RENAMED_QUERY_KEY}' was renamed to '{MODEL_KEY}' for RouteE Powertrain V2 models; values are now V2 model keys, e.g. 'toyota/camry_ice/2016/rf_c3326385')"
                 )
             } else {
                 String::new()

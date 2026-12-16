@@ -60,7 +60,8 @@ features = ["pyo3/extension-module"]
 module-name = "nrel.routee.compass.routee_compass_py"
 manifest-path = "rust/routee-compass-py/Cargo.toml"
 include = [
-    "python/nrel/routee/compass/resources/models/*.bin",
+    "python/nrel/routee/compass/resources/models/**/metadata.json",
+    "python/nrel/routee/compass/resources/models/**/model.onnx",
     "python/nrel/routee/compass/resources/*.toml",
     "LICENSE.md",
     "README.md",

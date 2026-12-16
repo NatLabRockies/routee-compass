@@ -2,7 +2,9 @@ use crate::model::fieldname;
 
 use super::{
     energy_model_ops,
-    prediction::{PredictionModelConfig, PredictionModelRecord},
+    prediction::{
+        routee_powertrain_v2_metadata::PowertrainType, PredictionModelConfig, PredictionModelRecord,
+    },
 };
 use routee_compass_core::{
     algorithm::search::SearchTree,
@@ -65,10 +67,32 @@ pub struct PhevEnergyModelConfig {
     pub model_key: String,
     pub charge_sustaining: PredictionModelConfig,
     pub charge_depleting: PredictionModelConfig,
-    pub battery_capacity: f64,
-    pub battery_capacity_unit: EnergyUnit,
+    /// overrides the usable battery capacity in the RouteE Powertrain metadata
+    #[serde(default)]
+    pub battery_capacity: Option<f64>,
+    #[serde(default)]
+    pub battery_capacity_unit: Option<EnergyUnit>,
     #[serde(default)]
     pub include_trip_energy: Option<bool>,
+}
+
+/// the model library stores each PHEV as two models, one per operating mode, with keys that differ
+/// only by the mode in the config slug. this returns the key for the whole vehicle, which has no
+/// mode. for example, these two keys:
+///   - `chevrolet/volt_phev/2016/rf_charge_depleting_c3326385`
+///   - `chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385`
+///
+/// both become `chevrolet/volt_phev/2016/rf_c3326385`. returns `None` if the powertrain type is not
+/// a PHEV mode or if the config slug does not name that mode.
+pub fn phev_model_key(mode_model_key: &str, powertrain_type: PowertrainType) -> Option<String> {
+    let mode = match powertrain_type {
+        PowertrainType::PhevEvMode => "_charge_depleting",
+        PowertrainType::PhevHevMode => "_charge_sustaining",
+        _ => return None,
+    };
+    let (vehicle, config_slug) = mode_model_key.rsplit_once('/')?;
+    let (before, after) = config_slug.split_once(mode)?;
+    Some(format!("{vehicle}/{before}{after}"))
 }
 
 impl TryFrom<&Value> for PhevEnergyModel {
@@ -80,9 +104,21 @@ impl TryFrom<&Value> for PhevEnergyModel {
                 "failure reading phev energy model configuration: {e}"
             ))
         })?;
+        Self::try_from(&config)
+    }
+}
+
+impl TryFrom<&PhevEnergyModelConfig> for PhevEnergyModel {
+    type Error = TraversalModelError;
+
+    fn try_from(config: &PhevEnergyModelConfig) -> Result<Self, Self::Error> {
         let charge_depleting_record = PredictionModelRecord::try_from(&config.charge_depleting)?;
         let charge_sustaining_record = PredictionModelRecord::try_from(&config.charge_sustaining)?;
-        let battery_capacity = config.battery_capacity_unit.to_uom(config.battery_capacity);
+        let battery_capacity = energy_model_ops::get_battery_capacity(
+            config.battery_capacity,
+            config.battery_capacity_unit,
+            &config.charge_depleting,
+        )?;
         let include_trip_energy = config.include_trip_energy.unwrap_or(true);
         let bev = PhevEnergyModel::new(
             Arc::new(charge_sustaining_record),
@@ -414,36 +450,50 @@ fn mixed_traversal(
 
 #[cfg(test)]
 mod test {
-    use super::PhevEnergyModel;
+    use super::{phev_model_key, PhevEnergyModel};
     use crate::model::{
-        fieldname, phev_energy_model::phev_traversal, prediction::PredictionModelRecord,
-    }; // add interpolation::feature_bounds::FeatureBounds, PredictionModelConfig back,
+        fieldname,
+        phev_energy_model::phev_traversal,
+        prediction::{
+            routee_powertrain_v2_metadata::PowertrainType, PredictionModelConfig,
+            PredictionModelRecord,
+        },
+    };
     use routee_compass_core::{
         model::{
-            state::{StateModel, StateVariable}, // add InputFeature back
+            state::{StateModel, StateVariable},
             traversal::TraversalModel,
-            unit::EnergyRateUnit, // add RatioUnit, SpeedUnit back
         },
         testing::mock::traversal_model::TestTraversalModel,
     };
-    use std::sync::Arc; // add collections::HashMap and path::PathBuf back
+    use std::{path::PathBuf, sync::Arc};
     use uom::{
         si::f64::{Energy, Length, Ratio, Velocity},
         ConstZero,
     };
 
     #[test]
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
+    fn test_phev_model_key() {
+        let depleting = "chevrolet/volt_phev/2016/rf_charge_depleting_c3326385";
+        let sustaining = "chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385";
+        let expected = Some("chevrolet/volt_phev/2016/rf_c3326385".to_string());
+        assert_eq!(
+            phev_model_key(depleting, PowertrainType::PhevEvMode),
+            expected
+        );
+        assert_eq!(
+            phev_model_key(sustaining, PowertrainType::PhevHevMode),
+            expected
+        );
+        assert_eq!(phev_model_key(depleting, PowertrainType::PhevHevMode), None);
+        assert_eq!(phev_model_key(depleting, PowertrainType::Bev), None);
+    }
+
+    #[test]
     fn test_phev_energy_model_just_electric() {
         let bat_cap = Energy::new::<uom::si::energy::kilowatt_hour>(12.0);
-        let charge_depleting = mock_prediction_model(
-            "2016_CHEVROLET_Volt_Charge_Depleting",
-            EnergyRateUnit::KWHPM,
-        );
-        let charge_sustaining = mock_prediction_model(
-            "2016_CHEVROLET_Volt_Charge_Sustaining",
-            EnergyRateUnit::GGPM,
-        );
+        let charge_depleting = mock_prediction_model("rf_charge_depleting_c3326385");
+        let charge_sustaining = mock_prediction_model("rf_charge_sustaining_c3326385");
         let model = mock_phev(
             charge_sustaining.clone(),
             charge_depleting.clone(),
@@ -485,17 +535,10 @@ mod test {
     }
 
     #[test]
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
     fn test_phev_energy_model_gas_and_electric() {
         let bat_cap = Energy::new::<uom::si::energy::kilowatt_hour>(12.0);
-        let charge_depleting = mock_prediction_model(
-            "2016_CHEVROLET_Volt_Charge_Depleting",
-            EnergyRateUnit::KWHPM,
-        );
-        let charge_sustaining = mock_prediction_model(
-            "2016_CHEVROLET_Volt_Charge_Sustaining",
-            EnergyRateUnit::GGPM,
-        );
+        let charge_depleting = mock_prediction_model("rf_charge_depleting_c3326385");
+        let charge_sustaining = mock_prediction_model("rf_charge_sustaining_c3326385");
         let model = mock_phev(
             charge_sustaining.clone(),
             charge_depleting.clone(),
@@ -579,52 +622,21 @@ mod test {
 
         (TestTraversalModel::new(Arc::new(bev)).expect("test invariant failed")) as _
     }
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
-    fn mock_prediction_model(
-        _model_key: &str,
-        _energy_rate_unit: EnergyRateUnit,
-    ) -> Arc<PredictionModelRecord> {
-        todo!(); // fix below with powertrain v2 prediction model record
-                 /* let model_file_path: PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                     .join("src")
-                     .join("model")
-                     .join("test")
-                     .join(format!("{}.bin", &model_key));
-                 let model_filename = model_file_path.to_str().expect("test invariant failed");
 
-                 let feature_bounds = HashMap::from([
-                     (
-                         fieldname::EDGE_SPEED.to_string(),
-                         FeatureBounds {
-                             lower_bound: 0.0,
-                             upper_bound: 100.0,
-                             num_bins: 101,
-                         },
-                     ),
-                     (
-                         fieldname::EDGE_GRADE.to_string(),
-                         FeatureBounds {
-                             lower_bound: -0.2,
-                             upper_bound: 0.2,
-                             num_bins: 41,
-                         },
-                     ),
-                 ]);
-
-                 let input_features = vec![
-                     InputFeature::Speed {
-                         name: fieldname::EDGE_SPEED.to_string(),
-                         unit: Some(SpeedUnit::MPH),
-                     },
-                     InputFeature::Ratio {
-                         name: fieldname::EDGE_GRADE.to_string(),
-                         unit: Some(RatioUnit::Decimal),
-                     },
-                 ];
-                 let model_config = PredictionModelConfig::new(todo!(), todo!(), todo!(), todo!());
-                 let model_record =
-                     PredictionModelRecord::try_from(&model_config).expect("test invariant failed");
-                 Arc::new(model_record) */
+    /// loads a 2016 Chevrolet Volt model from the test model library
+    fn mock_prediction_model(config_slug: &str) -> Arc<PredictionModelRecord> {
+        let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("src/model/prediction/test/library")
+            .join("chevrolet/volt_phev/2016")
+            .join(config_slug)
+            .join("v1");
+        let file = std::fs::File::open(directory.join("metadata.json")).unwrap();
+        let mut config: PredictionModelConfig = serde_json::from_reader(file).unwrap();
+        config.estimator.model_file = directory
+            .join(&config.estimator.model_file)
+            .to_string_lossy()
+            .into_owned();
+        Arc::new(PredictionModelRecord::try_from(&config).unwrap())
     }
 
     fn state_model(m: Arc<dyn TraversalModel>) -> StateModel {

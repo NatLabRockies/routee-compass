@@ -95,9 +95,12 @@ grade_input_file = "edges-grade-enumerated.txt.gz"
 [[search.traversal.models]]
 type = "energy"
 vehicle_input_files = [
-    "../vehicles/2016_TOYOTA_Camry_4cyl_2WD.json",
-    "../vehicles/2017_CHEVROLET_Bolt.json",
-    "../vehicles/2016_CHEVROLET_Volt.json",
+    "../models/toyota/camry_ice/2016/rf_c3326385/v1/metadata.json",
+    "../models/chevrolet/bolt_bev/2017/rf_c3326385/v1/metadata.json",
+    # a plug-in hybrid has one model for each operating mode. queries select it with the model key
+    # that leaves out the mode: "chevrolet/volt_phev/2016/rf_c3326385"
+    "../models/chevrolet/volt_phev/2016/rf_charge_depleting_c3326385/v1/metadata.json",
+    "../models/chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385/v1/metadata.json",
 ]
 
 [cost.vehicle_rates.trip_distance]

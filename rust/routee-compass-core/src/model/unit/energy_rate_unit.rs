@@ -55,6 +55,10 @@ impl FromStr for EnergyRateUnit {
             ["gallons diesel", "miles"] => Ok(EnergyRateUnit::GDPM),
             ["kilowatt-hour", "miles"] => Ok(EnergyRateUnit::KWHPM),
             ["kilowatt-hour", "kilometers"] => Ok(EnergyRateUnit::KWHPKM),
+            // alternate spellings found in the Powertrain V2 model library
+            ["gallons_gasoline", "miles"] => Ok(EnergyRateUnit::GGPM),
+            ["gallons_diesel", "miles"] => Ok(EnergyRateUnit::GDPM),
+            ["kwh", "miles"] => Ok(EnergyRateUnit::KWHPM),
             _ => Err(format!(
                 "expected energy rate unit in the format '<energy>/<distance>', found: {s}"
             )),
@@ -121,6 +125,21 @@ mod tests {
         let result = ERU::from_str("gallons diesel/mile");
         let expected = ERU::GDPM;
         assert_eq!(result, Ok(expected))
+    }
+
+    #[test]
+    fn test_powertrain_v2_spellings_from_str() {
+        for (input, expected) in [
+            ("gallons gasoline/miles", ERU::GGPM),
+            ("gallons_gasoline/miles", ERU::GGPM),
+            ("gallons diesel/miles", ERU::GDPM),
+            ("gallons_diesel/miles", ERU::GDPM),
+            ("kilowatt-hour/miles", ERU::KWHPM),
+            ("kwh/miles", ERU::KWHPM),
+        ] {
+            assert_eq!(ERU::from_str(input), Ok(expected), "{input}");
+        }
+        assert!(ERU::from_str("kilograms of hydrogen/miles").is_err());
     }
 
     #[test]

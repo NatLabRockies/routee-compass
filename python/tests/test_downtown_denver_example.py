@@ -2,7 +2,6 @@ import json
 from typing import Any
 from unittest import TestCase
 
-import pytest
 from nrel.routee.compass import package_root
 from nrel.routee.compass.compass_app import CompassApp
 
@@ -10,6 +9,11 @@ from nrel.routee.compass.compass_app import CompassApp
 class TestDowntownDenverExample(TestCase):
     # Define a small epsilon value for floating point comparisons
     EPSILON = 1e-6
+
+    # The search keeps one best path per intersection, but a turn delay depends on the
+    # street that a path arrives from. A route can therefore be slightly worse than the
+    # true optimum in time and in cost.
+    TURN_DELAY_TOLERANCE = 1.01
 
     def test_time(self) -> None:
         app = CompassApp.from_config_file(
@@ -125,7 +129,34 @@ class TestDowntownDenverExample(TestCase):
                 f"Distance not increasing as weight p increases from {weight_results[i - 1]['p']} to {weight_results[i]['p']}",
             )
 
-    @pytest.mark.skip(reason="Awaiting PowertrainV2 integration.")
+    def test_bundled_vehicles(self) -> None:
+        app = CompassApp.from_config_file(
+            package_root()
+            / "resources"
+            / "downtown_denver_example"
+            / "osm_default_energy.toml"
+        )
+        for model_key, energy_feature in [
+            ("toyota/camry_ice/2016/rf_c3326385", "trip_energy_liquid"),
+            ("chevrolet/bolt_bev/2017/rf_c3326385", "trip_energy_electric"),
+            ("chevrolet/volt_phev/2016/rf_c3326385", "trip_energy_electric"),
+        ]:
+            with self.subTest(model_key=model_key):
+                result = app.run(
+                    {
+                        "destination_y": 39.757431,
+                        "destination_x": -104.988567,
+                        "origin_y": 39.749513,
+                        "origin_x": -105.000316,
+                        "model_key": model_key,
+                        "weights": {"trip_time": 1, energy_feature: 1},
+                    }
+                )
+                assert isinstance(result, dict)
+                self.assertNotIn("error", result)
+                summary = result["route"]["traversal_summary"]
+                self.assertGreater(summary[energy_feature]["value"], 0)
+
     def test_energy(self) -> None:
         app = CompassApp.from_config_file(
             package_root()
@@ -140,7 +171,7 @@ class TestDowntownDenverExample(TestCase):
             "origin_y": 39.749513,
             "origin_x": -105.000316,
             "starting_soc_percent": 100,
-            "model_name": "2017_CHEVROLET_Bolt",
+            "model_key": "chevrolet/bolt_bev/2017/rf_c3326385",
             "vehicle_rates": {
                 "trip_distance": {"type": "distance", "factor": 0.655, "unit": "miles"},
                 "trip_time": {"type": "time", "factor": 0.5, "unit": "minutes"},
@@ -226,7 +257,9 @@ class TestDowntownDenverExample(TestCase):
 
         # Test 1: Time optimal has shortest time and greatest energy
         self.assertLessEqual(
-            t_opt_time, e_opt_time + self.EPSILON, "not time.time <= energy.time"
+            t_opt_time,
+            e_opt_time * self.TURN_DELAY_TOLERANCE,
+            "not time.time <= energy.time",
         )
         self.assertGreaterEqual(
             t_opt_energy,
@@ -241,15 +274,21 @@ class TestDowntownDenverExample(TestCase):
             "not energy.energy <= time.energy",
         )
         self.assertGreaterEqual(
-            e_opt_time, t_opt_time - self.EPSILON, "not energy.time >= time.time"
+            e_opt_time * self.TURN_DELAY_TOLERANCE,
+            t_opt_time,
+            "not energy.time >= time.time",
         )
 
         # Test 3: Cost optimal has the least total cost
         self.assertLessEqual(
-            c_opt_cost, t_opt_cost + self.EPSILON, "not balanced.cost <= time.cost"
+            c_opt_cost,
+            t_opt_cost * self.TURN_DELAY_TOLERANCE,
+            "not balanced.cost <= time.cost",
         )
         self.assertLessEqual(
-            c_opt_cost, e_opt_cost + self.EPSILON, "not balanced.cost <= energy.cost"
+            c_opt_cost,
+            e_opt_cost * self.TURN_DELAY_TOLERANCE,
+            "not balanced.cost <= energy.cost",
         )
 
         # Test 4: Monotonicity across weight spectrum
@@ -290,7 +329,7 @@ class TestDowntownDenverExample(TestCase):
         for i in range(1, len(weight_results)):
             self.assertLessEqual(
                 weight_results[i]["time"],
-                weight_results[i - 1]["time"] + self.EPSILON,
+                weight_results[i - 1]["time"] * self.TURN_DELAY_TOLERANCE,
                 f"Time not decreasing as weight p increases from {weight_results[i - 1]['p']} to {weight_results[i]['p']}",
             )
             self.assertGreaterEqual(
