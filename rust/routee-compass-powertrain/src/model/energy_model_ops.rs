@@ -87,32 +87,20 @@ pub fn get_query_start_energy(
     Ok(Some(starting_battery_energy))
 }
 
-/// finds the battery capacity of a vehicle. a capacity set in the Compass vehicle configuration
-/// takes priority over the usable capacity in the RouteE Powertrain metadata.
+/// reads the usable battery capacity of a vehicle from its RouteE Powertrain metadata
 pub fn get_battery_capacity(
-    configured_capacity: Option<f64>,
-    configured_unit: Option<EnergyUnit>,
     prediction_model: &PredictionModelConfig,
 ) -> Result<Energy, TraversalModelError> {
-    let model_key = &prediction_model.model_key;
-    let capacity = match (configured_capacity, configured_unit) {
-        (Some(capacity), Some(unit)) => unit.to_uom(capacity),
-        (None, None) => prediction_model
-            .vehicle
-            .usable_battery_capacity_kwh
-            .map(|kwh| EnergyUnit::KilowattHours.to_uom(kwh))
-            .ok_or_else(|| {
-                TraversalModelError::BuildError(format!(
-                    "vehicle model {model_key} has no battery capacity; set 'battery_capacity' and 'battery_capacity_unit' in its vehicle config file"
-                ))
-            })?,
-        _ => {
-            return Err(TraversalModelError::BuildError(format!(
-                "vehicle model {model_key} must set both 'battery_capacity' and 'battery_capacity_unit', or neither"
-            )))
-        }
-    };
-    Ok(capacity)
+    prediction_model
+        .vehicle
+        .usable_battery_capacity_kwh
+        .map(|kwh| EnergyUnit::KilowattHours.to_uom(kwh))
+        .ok_or_else(|| {
+            TraversalModelError::BuildError(format!(
+                "vehicle model '{}' has no battery capacity; its metadata must set 'usable_battery_capacity_kwh'",
+                prediction_model.model_key
+            ))
+        })
 }
 
 /// look up the grade from the grade table
@@ -150,7 +138,6 @@ pub fn get_headings(
 mod test {
     use super::{get_battery_capacity, update_soc_percent};
     use crate::model::prediction::PredictionModelConfig;
-    use routee_compass_core::model::unit::EnergyUnit;
     use uom::si::f64::{Energy, Ratio};
 
     #[test]
@@ -160,17 +147,11 @@ mod test {
         );
         let mut config: PredictionModelConfig = serde_json::from_str(metadata).unwrap();
         let kwh = Energy::new::<uom::si::energy::kilowatt_hour>;
-        let unit = Some(EnergyUnit::KilowattHours);
 
-        let from_metadata = get_battery_capacity(None, None, &config).unwrap();
-        assert_eq!(from_metadata, kwh(60.0));
-        let configured = get_battery_capacity(Some(40.0), unit, &config).unwrap();
-        assert_eq!(configured, kwh(40.0));
+        assert_eq!(get_battery_capacity(&config).unwrap(), kwh(60.0));
 
-        assert!(get_battery_capacity(Some(40.0), None, &config).is_err());
-        assert!(get_battery_capacity(None, unit, &config).is_err());
         config.vehicle.usable_battery_capacity_kwh = None;
-        assert!(get_battery_capacity(None, None, &config).is_err());
+        assert!(get_battery_capacity(&config).is_err());
     }
 
     #[test]

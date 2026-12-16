@@ -67,11 +67,6 @@ pub struct PhevEnergyModelConfig {
     pub model_key: String,
     pub charge_sustaining: PredictionModelConfig,
     pub charge_depleting: PredictionModelConfig,
-    /// overrides the usable battery capacity in the RouteE Powertrain metadata
-    #[serde(default)]
-    pub battery_capacity: Option<f64>,
-    #[serde(default)]
-    pub battery_capacity_unit: Option<EnergyUnit>,
     #[serde(default)]
     pub include_trip_energy: Option<bool>,
 }
@@ -114,11 +109,7 @@ impl TryFrom<&PhevEnergyModelConfig> for PhevEnergyModel {
     fn try_from(config: &PhevEnergyModelConfig) -> Result<Self, Self::Error> {
         let charge_depleting_record = PredictionModelRecord::try_from(&config.charge_depleting)?;
         let charge_sustaining_record = PredictionModelRecord::try_from(&config.charge_sustaining)?;
-        let battery_capacity = energy_model_ops::get_battery_capacity(
-            config.battery_capacity,
-            config.battery_capacity_unit,
-            &config.charge_depleting,
-        )?;
+        let battery_capacity = energy_model_ops::get_battery_capacity(&config.charge_depleting)?;
         let include_trip_energy = config.include_trip_energy.unwrap_or(true);
         let bev = PhevEnergyModel::new(
             Arc::new(charge_sustaining_record),

@@ -11,7 +11,7 @@ use routee_compass_core::{
         traversal::{
             EdgeFrontierContext, TraversalModel, TraversalModelError, TraversalModelService,
         },
-        unit::{EnergyRateUnit, EnergyUnit, RatioUnit},
+        unit::{EnergyRateUnit, RatioUnit},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -26,9 +26,6 @@ use uom::{
 pub struct BevEnergyModelConfig {
     #[serde(flatten)]
     pub prediction_model: PredictionModelConfig,
-    /// overrides the usable battery capacity in the RouteE Powertrain metadata
-    pub battery_capacity: Option<f64>,
-    pub battery_capacity_unit: Option<EnergyUnit>,
     pub include_trip_energy: Option<bool>,
 }
 
@@ -99,11 +96,7 @@ impl TryFrom<&Value> for BevEnergyModel {
         })?;
 
         let prediction_model = PredictionModelRecord::try_from(&config.prediction_model)?;
-        let battery_capacity = energy_model_ops::get_battery_capacity(
-            config.battery_capacity,
-            config.battery_capacity_unit,
-            &config.prediction_model,
-        )?;
+        let battery_capacity = energy_model_ops::get_battery_capacity(&config.prediction_model)?;
 
         let bev = BevEnergyModel::new(
             Arc::new(prediction_model),

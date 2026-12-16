@@ -157,8 +157,6 @@ impl PhevModes {
             charge_depleting: self
                 .charge_depleting
                 .ok_or_else(|| missing("charge depleting"))?,
-            battery_capacity: None,
-            battery_capacity_unit: None,
             include_trip_energy,
         })
     }
