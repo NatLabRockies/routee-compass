@@ -31,7 +31,7 @@ The remaining keys are used to define where we should start and end our search:
 
 If your configuration includes an `energy` traversal model, you must also provide a `model_key` that selects which vehicle model to use.
 This must match the `model_key` field of a RouteE Powertrain V2 `metadata.json` file listed in the energy model's `vehicle_input_files`, e.g. `"model_key": "toyota/camry_ice/2016/rf_c3326385"`.
-A plug-in hybrid has two metadata files, one for each operating mode. List both in `vehicle_input_files`, then select the vehicle with the model key that leaves out the mode, e.g. `"model_key": "chevrolet/volt_phev/2016/rf_c3326385"`.
+A plug-in hybrid has one model for each operating mode, and a composite entry for the whole vehicle that points to both, e.g. `chevrolet/volt_phev/2016/rf_c3326385/v1/metadata.json`. List only the composite entry in `vehicle_input_files`, and keep the two models in the same library folder. Queries use its key: `"model_key": "chevrolet/volt_phev/2016/rf_c3326385"`.
 
 ## Multiple Queries
 

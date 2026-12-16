@@ -1,0 +1,33 @@
+{
+  "vehicle": {
+    "vehicle_description": "2016 chevrolet volt",
+    "powertrain_type": "PHEV",
+    "make": "chevrolet",
+    "model": "volt",
+    "year": 2016,
+    "variant": null,
+    "mass_lbs": 4174.8286941963215,
+    "usable_battery_capacity_kwh": 13.8,
+    "fuel_type": null,
+    "drivetrain": null,
+    "engine": null,
+    "trim": null
+  },
+  "composite": {
+    "type": "phev",
+    "models": {
+      "charge_depleting": {
+        "model_key": "chevrolet/volt_phev/2016/rf_charge_depleting_c3326385",
+        "version": 1,
+        "model_digest": "sha256:514eba6fcaaec53531114847d953898e32ba2ee298036939767ef933122a6ca5"
+      },
+      "charge_sustaining": {
+        "model_key": "chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385",
+        "version": 1,
+        "model_digest": "sha256:7dcf38de06c1f6db5164be63f30cf911a04c59debacedc2f889f6acc299ac8d2"
+      }
+    }
+  },
+  "schema_version": 2,
+  "model_key": "chevrolet/volt_phev/2016/rf_c3326385"
+}

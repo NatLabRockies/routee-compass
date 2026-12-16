@@ -97,10 +97,8 @@ type = "energy"
 vehicle_input_files = [
     "../models/toyota/camry_ice/2016/rf_c3326385/v1/metadata.json",
     "../models/chevrolet/bolt_bev/2017/rf_c3326385/v1/metadata.json",
-    # a plug-in hybrid has one model for each operating mode. queries select it with the model key
-    # that leaves out the mode: "chevrolet/volt_phev/2016/rf_c3326385"
-    "../models/chevrolet/volt_phev/2016/rf_charge_depleting_c3326385/v1/metadata.json",
-    "../models/chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385/v1/metadata.json",
+    # this file points to the models of the plug-in hybrid's two operating modes
+    "../models/chevrolet/volt_phev/2016/rf_c3326385/v1/metadata.json",
 ]
 
 [cost.vehicle_rates.trip_distance]

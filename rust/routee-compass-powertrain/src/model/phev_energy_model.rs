@@ -2,9 +2,7 @@ use crate::model::fieldname;
 
 use super::{
     energy_model_ops,
-    prediction::{
-        routee_powertrain_v2_metadata::PowertrainType, PredictionModelConfig, PredictionModelRecord,
-    },
+    prediction::{PredictionModelConfig, PredictionModelRecord},
 };
 use routee_compass_core::{
     algorithm::search::SearchTree,
@@ -69,25 +67,6 @@ pub struct PhevEnergyModelConfig {
     pub charge_depleting: PredictionModelConfig,
     #[serde(default)]
     pub include_trip_energy: Option<bool>,
-}
-
-/// the model library stores each PHEV as two models, one per operating mode, with keys that differ
-/// only by the mode in the config slug. this returns the key for the whole vehicle, which has no
-/// mode. for example, these two keys:
-///   - `chevrolet/volt_phev/2016/rf_charge_depleting_c3326385`
-///   - `chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385`
-///
-/// both become `chevrolet/volt_phev/2016/rf_c3326385`. returns `None` if the powertrain type is not
-/// a PHEV mode or if the config slug does not name that mode.
-pub fn phev_model_key(mode_model_key: &str, powertrain_type: PowertrainType) -> Option<String> {
-    let mode = match powertrain_type {
-        PowertrainType::PhevEvMode => "_charge_depleting",
-        PowertrainType::PhevHevMode => "_charge_sustaining",
-        _ => return None,
-    };
-    let (vehicle, config_slug) = mode_model_key.rsplit_once('/')?;
-    let (before, after) = config_slug.split_once(mode)?;
-    Some(format!("{vehicle}/{before}{after}"))
 }
 
 impl TryFrom<&Value> for PhevEnergyModel {
@@ -441,14 +420,11 @@ fn mixed_traversal(
 
 #[cfg(test)]
 mod test {
-    use super::{phev_model_key, PhevEnergyModel};
+    use super::PhevEnergyModel;
     use crate::model::{
         fieldname,
         phev_energy_model::phev_traversal,
-        prediction::{
-            routee_powertrain_v2_metadata::PowertrainType, PredictionModelConfig,
-            PredictionModelRecord,
-        },
+        prediction::{PredictionModelConfig, PredictionModelRecord},
     };
     use routee_compass_core::{
         model::{
@@ -462,23 +438,6 @@ mod test {
         si::f64::{Energy, Length, Ratio, Velocity},
         ConstZero,
     };
-
-    #[test]
-    fn test_phev_model_key() {
-        let depleting = "chevrolet/volt_phev/2016/rf_charge_depleting_c3326385";
-        let sustaining = "chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385";
-        let expected = Some("chevrolet/volt_phev/2016/rf_c3326385".to_string());
-        assert_eq!(
-            phev_model_key(depleting, PowertrainType::PhevEvMode),
-            expected
-        );
-        assert_eq!(
-            phev_model_key(sustaining, PowertrainType::PhevHevMode),
-            expected
-        );
-        assert_eq!(phev_model_key(depleting, PowertrainType::PhevHevMode), None);
-        assert_eq!(phev_model_key(depleting, PowertrainType::Bev), None);
-    }
 
     #[test]
     fn test_phev_energy_model_just_electric() {
