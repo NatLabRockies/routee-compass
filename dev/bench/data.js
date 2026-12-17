@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796927059035,
+  "lastUpdate": 1797547677153,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -4971,6 +4971,36 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 1687272,
             "range": "± 64031",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "nreinicke@users.noreply.github.com",
+            "name": "Nicholas Reinicke",
+            "username": "nreinicke"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a225e50f461667ba3db5370598976dde3ece8329",
+          "message": "Merge pull request #611 from NatLabRockies/ndr/powertrain-v2-library-metadata\n\nLoad the RouteE-Powertrain v2 library models",
+          "timestamp": "2026-12-17T15:43:34-07:00",
+          "tree_id": "69d05db143076696ba5983272ec885e501c38f7a",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/a225e50f461667ba3db5370598976dde3ece8329"
+        },
+        "date": 1797547676450,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 2264426,
+            "range": "± 65734",
             "unit": "ns/iter"
           }
         ]
