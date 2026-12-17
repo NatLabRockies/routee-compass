@@ -96,11 +96,11 @@ pub fn find_min_energy_rate(
     Ok(minimum_energy_rate)
 }
 
-/// generate Percent Grade values in the range [-20, 0] converted to the target grade unit
+/// generate grade values in the range (-20%, 0%] converted to the target grade unit
 fn get_grade_sample_values(grade_unit: &RatioUnit) -> Vec<f64> {
     (1..101)
         .map(|i| {
-            let grade = Ratio::new::<uom::si::ratio::ratio>(i as f64 * 0.2 - 20.0); // values in range [-20.0, 0.0]
+            let grade = Ratio::new::<uom::si::ratio::percent>(i as f64 * 0.2 - 20.0);
             grade_unit.from_uom(grade)
         })
         .collect()
@@ -116,12 +116,15 @@ fn get_speed_sample_values(speed_unit: &SpeedUnit) -> Vec<f64> {
         .collect()
 }
 
+/// generate temperature values in the range [0F, 110F], the range that the thermal models were
+/// trained on. the step is coarse since these values multiply the size of the speed and grade grid.
 fn get_temperature_sample_values(temperature_unit: &TemperatureUnit) -> Vec<f64> {
     (0..=110)
+        .step_by(10)
         .map(|i| {
             let temp = ThermodynamicTemperature::new::<
-                uom::si::thermodynamic_temperature::degree_celsius,
-            >(i as f64); // values in range [0, 110.0]
+                uom::si::thermodynamic_temperature::degree_fahrenheit,
+            >(i as f64);
             temperature_unit.from_uom(temp)
         })
         .collect()
@@ -137,4 +140,27 @@ fn get_fixed_sample_value(feature: &Feature) -> Vec<f64> {
         .or(feature.constraints.upper)
         .unwrap_or(0.0);
     vec![value]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_range(values: &[f64], lower: f64, upper: f64) {
+        let min = values.iter().copied().fold(f64::INFINITY, f64::min);
+        let max = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        assert!((min - lower).abs() < 1e-6, "{min} != {lower}");
+        assert!((max - upper).abs() < 1e-6, "{max} != {upper}");
+    }
+
+    #[test]
+    fn test_sample_value_ranges() {
+        assert_range(&get_grade_sample_values(&RatioUnit::Percent), -19.8, 0.0);
+        assert_range(&get_grade_sample_values(&RatioUnit::Decimal), -0.198, 0.0);
+        assert_range(
+            &get_temperature_sample_values(&TemperatureUnit::Fahrenheit),
+            0.0,
+            110.0,
+        );
+    }
 }
