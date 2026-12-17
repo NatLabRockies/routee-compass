@@ -60,20 +60,16 @@ pub fn find_model_metadata_path(
     storages: &[PredictionModelStorage],
 ) -> Result<PathBuf, PredictionModelStorageError> {
     let relative_model_path = RelativeModelPath::try_from(identifier)?;
-    let mut searched = vec![]; // the storages that have already been searched.
+    let mut searched = vec![]; // the names of storages that have already been searched.
 
     for storage in storages {
         match storage {
             PredictionModelStorage::Local {
                 repository_directory,
-            } => {
-                if let Some(path) =
-                    find_local(Path::new(repository_directory), &relative_model_path)?
-                {
-                    return Ok(path);
-                }
-                searched.push(format!("local '{repository_directory}'"));
-            }
+            } => match find_local(Path::new(repository_directory), &relative_model_path)? {
+                Some(path) => return Ok(path),
+                None => searched.push(format!("local '{repository_directory}'")),
+            },
             PredictionModelStorage::HuggingFace {
                 repo_id,
                 revision,
@@ -226,9 +222,9 @@ fn find_local(
 /// model file it names is cached next to it. the SDK only downloads files that are not cached or are out of date.
 /// if the model has no version, finding the latest version lists the repo on the Hub, which requires network access.
 fn find_hugging_face(
-    repo_id: &str,                           // `<owner>/<name>`
-    revision: Option<&str>,                  // a branch, tag, or commit hash. `None` selects `main`
-    subfolder: &str,                         // the repo directory containing `<make>/...`
+    repo_id: &str, // `<owner>/<name>`, e.g., NatLabRockies/routee-powertrain-model-library
+    revision: Option<&str>, // a branch, tag, or commit hash. `None` selects `main`
+    subfolder: &str, // the repo directory containing `<make>/...`
     relative_model_path: &RelativeModelPath, // the model's location relative to the subfolder
 ) -> Result<Option<PathBuf>, PredictionModelStorageError> {
     let (owner, name) = hf_hub::split_id(repo_id);
@@ -242,8 +238,10 @@ fn find_hugging_face(
         .join("/");
 
     let version = match relative_model_path.version {
-        Some(version) => version,
+        Some(version) => version, // A model version folder was supplied by the user.
         None => {
+            // Find the latest model version folder for this model path in the HF repo.
+
             // list the files below the config_slug_dir to see which versions are available
             let entries = match repo
                 .list_tree()
@@ -267,8 +265,8 @@ fn find_hugging_face(
         }
     };
 
-    let version_dir = format!("{config_slug_dir}/v{version}");
-    let metadata_path = format!("{version_dir}/{METADATA_FILE}");
+    let version_dir = format!("{config_slug_dir}/v{version}"); // config slug + model version dir
+    let metadata_path = format!("{version_dir}/{METADATA_FILE}"); // config_slug_dir/model_version_dir/metadata.json
     let metadata = match repo
         .download_file()
         .filename(&metadata_path)
@@ -288,7 +286,7 @@ fn find_hugging_face(
         .maybe_revision(commit)
         .send()?;
 
-    Ok(Some(metadata))
+    Ok(Some(metadata)) // The path to the downloaded file on the local machine, in the HF cache
 }
 
 /// returns the model file named by `estimator.model_file` in a model's `metadata.json`
