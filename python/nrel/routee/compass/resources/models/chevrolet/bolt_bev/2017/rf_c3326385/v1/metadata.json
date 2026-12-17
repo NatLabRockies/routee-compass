@@ -1,0 +1,122 @@
+{
+  "vehicle": {
+    "vehicle_description": "2017_CHEVROLET_Bolt trained July 2024",
+    "powertrain_type": "BEV",
+    "make": "chevrolet",
+    "model": "bolt",
+    "year": 2017,
+    "variant": null,
+    "mass_lbs": 3875.219505921386,
+    "usable_battery_capacity_kwh": 60.0,
+    "fuel_type": "ELECTRICITY",
+    "drivetrain": null,
+    "engine": null,
+    "trim": null
+  },
+  "contract": {
+    "feature_set": [
+      {
+        "name": "speed_mph",
+        "units": "mph",
+        "dtype": "float32",
+        "type": "speed",
+        "constraints": {
+          "lower": 0.0,
+          "upper": 120.0
+        }
+      },
+      {
+        "name": "grade_percent",
+        "units": "percent",
+        "dtype": "float32",
+        "type": "grade",
+        "constraints": {
+          "lower": -20.0,
+          "upper": 20.0
+        }
+      }
+    ],
+    "distance": {
+      "name": "distance",
+      "units": "miles",
+      "dtype": "float32",
+      "type": "distance",
+      "constraints": {
+        "lower": null,
+        "upper": null
+      }
+    },
+    "target": [
+      {
+        "name": "kwh",
+        "units": "kilowatt-hour",
+        "dtype": "float32",
+        "type": null,
+        "constraints": {
+          "lower": null,
+          "upper": null
+        }
+      }
+    ],
+    "predict_method": "rate",
+    "real_world_adjustment_factor": 1.3958,
+    "output_guardrail": "envelope"
+  },
+  "estimator": {
+    "estimator_type": "ONNXEstimator",
+    "model_file": "model.onnx",
+    "architecture_tag": "random_forest",
+    "input_spec": {
+      "lookback": 0,
+      "grouping_column": null,
+      "pad_strategy": "repeat_first"
+    },
+    "estimator_sha256": "bf1bfca4b03402350eff7d236dd00e7f9ba5ffcc74ca2929b515d85a7bf4879c"
+  },
+  "provenance": {
+    "source": {
+      "method": "legacy",
+      "original_source": "nrel_v1_json_library",
+      "converted_from": "v1",
+      "dataset_name": null,
+      "dataset_hash": null,
+      "notes": "Converted from the legacy v1 JSON model library. The v1 format recorded no simulator, pipeline, or dataset information, so none is available for these models."
+    },
+    "training": {
+      "test_size": 0.2,
+      "validation_size": null,
+      "random_seed": 42,
+      "trip_column": "journey_id",
+      "trained_date": null
+    }
+  },
+  "errors": {
+    "estimator_errors": {
+      "error_by_target": {
+        "kwh": {
+          "link_root_mean_squared_error": 0.019031045651014208,
+          "link_norm_root_mean_squared_error": 1.4866731668102635,
+          "link_weighted_relative_percent_difference": 0.7349972159773847,
+          "net_error": -0.009809671977623587,
+          "actual_dist_per_energy": 4.180673987907612,
+          "pred_dist_per_energy": 4.222091318804658,
+          "real_world_pred_dist_per_energy": 3.02485407565887,
+          "trip_relative_percent_difference": 0.48704066565087567,
+          "trip_weighted_relative_percent_difference": 0.16109247823531392,
+          "trip_root_mean_squared_error": 0.1229873635354859,
+          "trip_norm_root_mean_squared_error": 0.3285596302409108,
+          "link_negative_log_likelihood": null,
+          "link_continuous_ranked_probability_score": null,
+          "link_prediction_interval_coverage_probability": null,
+          "trip_negative_log_likelihood": null,
+          "trip_continuous_ranked_probability_score": null,
+          "trip_prediction_interval_coverage_probability": null
+        }
+      }
+    }
+  },
+  "routee_version": "1.0.0",
+  "schema_version": 2,
+  "model_key": "chevrolet/bolt_bev/2017/rf_c3326385",
+  "model_digest": "sha256:5599d52bbd70b9823d1304a8e950c2bbf0486ccf450da5160c5c8fe980e87fa1"
+}

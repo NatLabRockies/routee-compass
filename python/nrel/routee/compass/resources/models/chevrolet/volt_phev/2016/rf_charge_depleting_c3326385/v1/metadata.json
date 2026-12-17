@@ -1,0 +1,122 @@
+{
+  "vehicle": {
+    "vehicle_description": "2016_CHEVROLET_Volt_Charge_Depleting trained July 2024",
+    "powertrain_type": "PHEV_EV_MODE",
+    "make": "chevrolet",
+    "model": "volt",
+    "year": 2016,
+    "variant": "charge_depleting",
+    "mass_lbs": 4174.8286941963215,
+    "usable_battery_capacity_kwh": 13.8,
+    "fuel_type": "ELECTRICITY",
+    "drivetrain": null,
+    "engine": null,
+    "trim": null
+  },
+  "contract": {
+    "feature_set": [
+      {
+        "name": "speed_mph",
+        "units": "mph",
+        "dtype": "float32",
+        "type": "speed",
+        "constraints": {
+          "lower": 0.0,
+          "upper": 120.0
+        }
+      },
+      {
+        "name": "grade_percent",
+        "units": "percent",
+        "dtype": "float32",
+        "type": "grade",
+        "constraints": {
+          "lower": -20.0,
+          "upper": 20.0
+        }
+      }
+    ],
+    "distance": {
+      "name": "distance",
+      "units": "miles",
+      "dtype": "float32",
+      "type": "distance",
+      "constraints": {
+        "lower": null,
+        "upper": null
+      }
+    },
+    "target": [
+      {
+        "name": "kwh",
+        "units": "kilowatt-hour",
+        "dtype": "float32",
+        "type": null,
+        "constraints": {
+          "lower": null,
+          "upper": null
+        }
+      }
+    ],
+    "predict_method": "rate",
+    "real_world_adjustment_factor": 1.3958,
+    "output_guardrail": "envelope"
+  },
+  "estimator": {
+    "estimator_type": "ONNXEstimator",
+    "model_file": "model.onnx",
+    "architecture_tag": "random_forest",
+    "input_spec": {
+      "lookback": 0,
+      "grouping_column": null,
+      "pad_strategy": "repeat_first"
+    },
+    "estimator_sha256": "ebbc6fdf2bb48c9f307d2a542fa5c4bf74c3b135219c156545eaa60f403ba3c8"
+  },
+  "provenance": {
+    "source": {
+      "method": "legacy",
+      "original_source": "nrel_v1_json_library",
+      "converted_from": "v1",
+      "dataset_name": null,
+      "dataset_hash": null,
+      "notes": "Converted from the legacy v1 JSON model library. The v1 format recorded no simulator, pipeline, or dataset information, so none is available for these models."
+    },
+    "training": {
+      "test_size": 0.2,
+      "validation_size": null,
+      "random_seed": 42,
+      "trip_column": "journey_id",
+      "trained_date": null
+    }
+  },
+  "errors": {
+    "estimator_errors": {
+      "error_by_target": {
+        "kwh": {
+          "link_root_mean_squared_error": 0.018397493839241802,
+          "link_norm_root_mean_squared_error": 1.6665583916872395,
+          "link_weighted_relative_percent_difference": 0.809357468485666,
+          "net_error": -0.059842286978347044,
+          "actual_dist_per_energy": 4.57827572824724,
+          "pred_dist_per_energy": 4.869689058373758,
+          "real_world_pred_dist_per_energy": 3.488815774734025,
+          "trip_relative_percent_difference": 0.5029007131417362,
+          "trip_weighted_relative_percent_difference": 0.20563268840891843,
+          "trip_root_mean_squared_error": 0.11523466496904243,
+          "trip_norm_root_mean_squared_error": 0.35732341888424973,
+          "link_negative_log_likelihood": null,
+          "link_continuous_ranked_probability_score": null,
+          "link_prediction_interval_coverage_probability": null,
+          "trip_negative_log_likelihood": null,
+          "trip_continuous_ranked_probability_score": null,
+          "trip_prediction_interval_coverage_probability": null
+        }
+      }
+    }
+  },
+  "routee_version": "1.0.0",
+  "schema_version": 2,
+  "model_key": "chevrolet/volt_phev/2016/rf_charge_depleting_c3326385",
+  "model_digest": "sha256:514eba6fcaaec53531114847d953898e32ba2ee298036939767ef933122a6ca5"
+}

@@ -1,0 +1,122 @@
+{
+  "vehicle": {
+    "vehicle_description": "2016_CHEVROLET_Volt_Charge_Sustaining trained July 2024",
+    "powertrain_type": "PHEV_HEV_MODE",
+    "make": "chevrolet",
+    "model": "volt",
+    "year": 2016,
+    "variant": "charge_sustaining",
+    "mass_lbs": 4174.8286941963215,
+    "usable_battery_capacity_kwh": 13.8,
+    "fuel_type": "GASOLINE",
+    "drivetrain": null,
+    "engine": null,
+    "trim": null
+  },
+  "contract": {
+    "feature_set": [
+      {
+        "name": "speed_mph",
+        "units": "mph",
+        "dtype": "float32",
+        "type": "speed",
+        "constraints": {
+          "lower": 0.0,
+          "upper": 120.0
+        }
+      },
+      {
+        "name": "grade_percent",
+        "units": "percent",
+        "dtype": "float32",
+        "type": "grade",
+        "constraints": {
+          "lower": -20.0,
+          "upper": 20.0
+        }
+      }
+    ],
+    "distance": {
+      "name": "distance",
+      "units": "miles",
+      "dtype": "float32",
+      "type": "distance",
+      "constraints": {
+        "lower": null,
+        "upper": null
+      }
+    },
+    "target": [
+      {
+        "name": "gge",
+        "units": "gallons gasoline",
+        "dtype": "float32",
+        "type": null,
+        "constraints": {
+          "lower": null,
+          "upper": null
+        }
+      }
+    ],
+    "predict_method": "rate",
+    "real_world_adjustment_factor": 1.1252,
+    "output_guardrail": "envelope"
+  },
+  "estimator": {
+    "estimator_type": "ONNXEstimator",
+    "model_file": "model.onnx",
+    "architecture_tag": "random_forest",
+    "input_spec": {
+      "lookback": 0,
+      "grouping_column": null,
+      "pad_strategy": "repeat_first"
+    },
+    "estimator_sha256": "eee7f7882b444ebfbe9c706706020fb5413e8f8cadaa99cb235d6a313a7d9b8d"
+  },
+  "provenance": {
+    "source": {
+      "method": "legacy",
+      "original_source": "nrel_v1_json_library",
+      "converted_from": "v1",
+      "dataset_name": null,
+      "dataset_hash": null,
+      "notes": "Converted from the legacy v1 JSON model library. The v1 format recorded no simulator, pipeline, or dataset information, so none is available for these models."
+    },
+    "training": {
+      "test_size": 0.2,
+      "validation_size": null,
+      "random_seed": 42,
+      "trip_column": "journey_id",
+      "trained_date": null
+    }
+  },
+  "errors": {
+    "estimator_errors": {
+      "error_by_target": {
+        "gge": {
+          "link_root_mean_squared_error": 0.0011603032665085246,
+          "link_norm_root_mean_squared_error": 1.7522308880361348,
+          "link_weighted_relative_percent_difference": 0.587845863374859,
+          "net_error": -0.022778626225345013,
+          "actual_dist_per_energy": 81.6905370369748,
+          "pred_dist_per_energy": 83.59470968326615,
+          "real_world_pred_dist_per_energy": 74.29320092718285,
+          "trip_relative_percent_difference": 1.6731382351595487,
+          "trip_weighted_relative_percent_difference": 0.35453304829936855,
+          "trip_root_mean_squared_error": 0.018239186980858527,
+          "trip_norm_root_mean_squared_error": 0.9414450341921488,
+          "link_negative_log_likelihood": null,
+          "link_continuous_ranked_probability_score": null,
+          "link_prediction_interval_coverage_probability": null,
+          "trip_negative_log_likelihood": null,
+          "trip_continuous_ranked_probability_score": null,
+          "trip_prediction_interval_coverage_probability": null
+        }
+      }
+    }
+  },
+  "routee_version": "1.0.0",
+  "schema_version": 2,
+  "model_key": "chevrolet/volt_phev/2016/rf_charge_sustaining_c3326385",
+  "model_digest": "sha256:7dcf38de06c1f6db5164be63f30cf911a04c59debacedc2f889f6acc299ac8d2"
+}

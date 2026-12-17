@@ -1,7 +1,8 @@
+use crate::model::prediction::PredictionModelConfig;
 use routee_compass_core::model::{
     network::EdgeId,
     traversal::{default::turn_delays::EdgeHeading, TraversalModelError},
-    unit::UnitError,
+    unit::{EnergyUnit, UnitError},
 };
 use uom::{
     si::f64::{Energy, Ratio},
@@ -86,6 +87,22 @@ pub fn get_query_start_energy(
     Ok(Some(starting_battery_energy))
 }
 
+/// reads the usable battery capacity of a vehicle from its RouteE Powertrain metadata
+pub fn get_battery_capacity(
+    prediction_model: &PredictionModelConfig,
+) -> Result<Energy, TraversalModelError> {
+    prediction_model
+        .vehicle
+        .usable_battery_capacity_kwh
+        .map(|kwh| EnergyUnit::KilowattHours.to_uom(kwh))
+        .ok_or_else(|| {
+            TraversalModelError::BuildError(format!(
+                "vehicle model '{}' has no battery capacity; its metadata must set 'usable_battery_capacity_kwh'",
+                prediction_model.model_key
+            ))
+        })
+}
+
 /// look up the grade from the grade table
 pub fn get_grade(
     grade_table: &Option<Box<[Ratio]>>,
@@ -119,9 +136,23 @@ pub fn get_headings(
 
 #[cfg(test)]
 mod test {
-    use super::update_soc_percent;
-
+    use super::{get_battery_capacity, update_soc_percent};
+    use crate::model::prediction::PredictionModelConfig;
     use uom::si::f64::{Energy, Ratio};
+
+    #[test]
+    fn test_get_battery_capacity() {
+        let metadata = include_str!(
+            "prediction/test/library/chevrolet/bolt_bev/2017/rf_c3326385/v1/metadata.json"
+        );
+        let mut config: PredictionModelConfig = serde_json::from_str(metadata).unwrap();
+        let kwh = Energy::new::<uom::si::energy::kilowatt_hour>;
+
+        assert_eq!(get_battery_capacity(&config).unwrap(), kwh(60.0));
+
+        config.vehicle.usable_battery_capacity_kwh = None;
+        assert!(get_battery_capacity(&config).is_err());
+    }
 
     #[test]
     fn test_update_soc_percent() {

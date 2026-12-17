@@ -6,7 +6,9 @@ use uom::si::f64::ThermodynamicTemperature;
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq, Copy, Hash, PartialOrd, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum TemperatureUnit {
+    #[serde(alias = "degrees_fahrenheit")]
     Fahrenheit,
+    #[serde(alias = "degrees_celsius")]
     Celsius,
     #[default]
     Kelvin,
@@ -50,5 +52,24 @@ impl FromStr for TemperatureUnit {
     type Err = serde_json::Error;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         crate::util::serde::serde_ops::string_deserialize(s)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::TemperatureUnit;
+    use std::str::FromStr;
+
+    #[test]
+    fn test_from_str_accepts_degrees_prefix() {
+        for (input, expected) in [
+            ("fahrenheit", TemperatureUnit::Fahrenheit),
+            ("degrees_fahrenheit", TemperatureUnit::Fahrenheit),
+            ("celsius", TemperatureUnit::Celsius),
+            ("degrees_celsius", TemperatureUnit::Celsius),
+        ] {
+            assert_eq!(TemperatureUnit::from_str(input).unwrap(), expected);
+        }
+        assert_eq!(TemperatureUnit::Fahrenheit.to_string(), "fahrenheit");
     }
 }

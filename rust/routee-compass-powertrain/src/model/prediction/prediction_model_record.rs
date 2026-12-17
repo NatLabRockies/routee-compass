@@ -4,7 +4,7 @@ use crate::model::{
     prediction::{
         onnx::OnnxModel,
         prediction_model_ops,
-        routee_powertrain_v2_metadata::{EstimatorType, InputSpec, PadStrategy},
+        routee_powertrain_v2_metadata::{EstimatorType, InputSpec, PadStrategy, PredictMethod},
     },
 };
 use routee_compass_core::model::{
@@ -33,7 +33,7 @@ pub struct PredictionModelRecord {
     pub input_features: Vec<InputFeature>,
     pub input_spec: InputSpec,
     pub energy_rate_unit: EnergyRateUnit,
-    pub mass_estimate: Mass,
+    pub mass_estimate: Option<Mass>,
     pub a_star_heuristic_energy_rate: f64,
     pub real_world_energy_adjustment: f64,
 }
@@ -52,6 +52,13 @@ impl TryFrom<&PredictionModelConfig> for PredictionModelRecord {
         if config.contract.target.is_empty() {
             return Err(TraversalModelError::BuildError(format!(
                 "you must supply at least one target feature for vehicle model {}",
+                config.model_key
+            )));
+        }
+
+        if config.contract.predict_method != PredictMethod::Rate {
+            return Err(TraversalModelError::BuildError(format!(
+                "vehicle model {} predicts total link energy; only models that predict an energy rate are supported",
                 config.model_key
             )));
         }
@@ -175,7 +182,10 @@ impl TryFrom<&PredictionModelConfig> for PredictionModelRecord {
             input_features,
             input_spec: config.estimator.input_spec.clone(),
             energy_rate_unit,
-            mass_estimate: Mass::new::<uom::si::mass::pound>(config.vehicle.mass_lbs),
+            mass_estimate: config
+                .vehicle
+                .mass_lbs
+                .map(Mass::new::<uom::si::mass::pound>),
             a_star_heuristic_energy_rate,
             real_world_energy_adjustment: config.contract.real_world_adjustment_factor,
         })
@@ -455,6 +465,14 @@ mod tests {
             ]
         );
         assert_eq!(prediction_model_record.a_star_heuristic_energy_rate, 0.0);
+    }
+
+    #[test]
+    fn test_rejects_raw_predict_method() {
+        let mut config = model_config();
+        config.contract.predict_method = PredictMethod::Raw;
+        let error = PredictionModelRecord::try_from(&config).err().unwrap();
+        assert!(error.to_string().contains("energy rate"), "{error}");
     }
 
     #[test]

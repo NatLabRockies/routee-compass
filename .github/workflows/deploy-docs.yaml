@@ -1,45 +1,67 @@
 name: Documentation
 
+# Publishes the documentation site from the latest *release*, not from main, so the
+# site always matches what users install. Changes on main are checked (but not
+# deployed) by docs-build.yaml.
+#
+# - Runs automatically when a (non-prerelease) GitHub release is published.
+# - Run manually to republish: leave `ref` blank for the latest release, or name a tag.
+
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - docs/**
-      - .github/workflows/deploy-docs.yaml
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Release tag to build the docs from (blank = latest release)"
+        required: false
+        default: ""
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-  deploy-docs:
+  resolve-ref:
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash -el {0}
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
     steps:
-      - uses: actions/checkout@v6.0.2
+      - id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          ref="${RELEASE_TAG:-$INPUT_REF}"
+          if [ -z "$ref" ]; then
+            ref=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
+          fi
+          echo "Building docs from: $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
-      - uses: conda-incubator/setup-miniconda@v4
+  build:
+    needs: resolve-ref
+    uses: ./.github/workflows/docs-build.yaml
+    with:
+      ref: ${{ needs.resolve-ref.outputs.ref }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built HTML
+        uses: actions/download-artifact@v8
         with:
-          auto-update-conda: true
-          python-version: "3.11"
-          channels: conda-forge
-          channel-priority: strict
-
-      - name: Install package
-        run: |
-          conda install geospatial
-          pip install ".[all]" 
-
-      - name: Sanity check imports
-        working-directory: ${{runner.workspace}}/routee-compass/docs/
-        run: |
-          python -c "import sys; print(sys.executable)"
-          python -c "import rasterio, osmnx; print('rasterio OK', rasterio.__version__); print('osmnx OK', osmnx.__version__)"
-
-      - name: Build book
-        working-directory: ${{runner.workspace}}/routee-compass/docs/
-        run: |
-          python examples/_convert_examples_to_notebooks.py
-          jupyter-book build .
+          name: docs-html
+          path: site
 
       - name: Checkout benchmark results
         uses: actions/checkout@v6.0.2
@@ -48,11 +70,11 @@ jobs:
           path: bench_checkout
 
       - name: Move benchmark results to build folder
-        run: mv bench_checkout/dev ./docs/_build/html
+        run: mv bench_checkout/dev ./site
 
       # Push the book's HTML to github-pages
       - name: GitHub Pages action
         uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs/_build/html
+          publish_dir: ./site
