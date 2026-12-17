@@ -186,6 +186,10 @@ fn find_local(
             .join(METADATA_FILE)
     };
 
+    // TODO: for PHEV's we need to return two paths (one to charge sustaining model, one to charge depleting model).
+    // We can do this by accessing the composite field of the PHEV's metadata.
+    // metadata.composite.models.charge_depleting && metadata.composite.models.charge_sustaining
+    // there is also a "type" field that may need to match. E.g., if metadata.composite.type == "phev" then (sustain/depleting models)
     match relative_model_path.version {
         Some(version) => {
             let path = metadata_path(version);
@@ -237,6 +241,10 @@ fn find_hugging_face(
         .map(|component| component.to_string_lossy())
         .join("/");
 
+    // TODO: for PHEV's we need to return two paths (one to charge sustaining model, one to charge depleting model)
+    // We can do this by accessing the composite field of the PHEV's metadata.
+    // metadata.composite.models.charge_depleting && metadata.composite.models.charge_sustaining
+    // there is also a "type" field that may need to match. E.g., if metadata.composite.type == "phev" then (sustain/depleting models)
     let version = match relative_model_path.version {
         Some(version) => version, // A model version folder was supplied by the user.
         None => {
