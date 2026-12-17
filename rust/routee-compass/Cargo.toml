@@ -72,3 +72,7 @@ tempfile = { workspace = true }
 [[bench]]
 name = "denver_bench"
 harness = false
+
+# `inventory::submit!` expands to a check for this target, which the pinned Rust version does not know
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("qnx"))'] }

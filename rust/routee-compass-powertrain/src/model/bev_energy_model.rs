@@ -11,7 +11,7 @@ use routee_compass_core::{
         traversal::{
             EdgeFrontierContext, TraversalModel, TraversalModelError, TraversalModelService,
         },
-        unit::{EnergyRateUnit, EnergyUnit, RatioUnit},
+        unit::{EnergyRateUnit, RatioUnit},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -26,8 +26,6 @@ use uom::{
 pub struct BevEnergyModelConfig {
     #[serde(flatten)]
     pub prediction_model: PredictionModelConfig,
-    pub battery_capacity: f64,
-    pub battery_capacity_unit: EnergyUnit,
     pub include_trip_energy: Option<bool>,
 }
 
@@ -98,7 +96,7 @@ impl TryFrom<&Value> for BevEnergyModel {
         })?;
 
         let prediction_model = PredictionModelRecord::try_from(&config.prediction_model)?;
-        let battery_capacity = config.battery_capacity_unit.to_uom(config.battery_capacity);
+        let battery_capacity = energy_model_ops::get_battery_capacity(&config.prediction_model)?;
 
         let bev = BevEnergyModel::new(
             Arc::new(prediction_model),
@@ -304,15 +302,11 @@ fn bev_traversal(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /* use crate::model::prediction::{
-        interpolation::feature_bounds::FeatureBounds, ModelType, PredictionModelConfig,
-    }; */
-    use routee_compass_core::testing::mock::traversal_model::TestTraversalModel; // add model::unit::* back
-                                                                                 // use std::{collections::HashMap, path::PathBuf};
+    use routee_compass_core::testing::mock::traversal_model::TestTraversalModel;
+    use std::path::PathBuf;
     use uom::si::f64::{Length, Velocity};
 
     #[test]
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
     fn test_bev_energy_model() {
         let bat_cap = Energy::new::<uom::si::energy::kilowatt_hour>(60.0);
         let record = mock_prediction_model();
@@ -320,8 +314,8 @@ mod tests {
         let model = mock_traversal_model(record.clone(), start_soc, bat_cap);
         let state_model = state_model(model);
 
-        // starting at 100% SOC, we should be able to traverse a flat 110 miles at 60 mph
-        // and it should use about half of the battery since the EPA range is 238 miles
+        // starting at 100% SOC, we should be able to traverse a flat 110 miles at 60 mph.
+        // the adjusted energy rate is about 0.35 kWh/mile, so this uses about 64% of the battery.
         let distance = Length::new::<uom::si::length::mile>(110.0);
         let speed = Velocity::new::<uom::si::velocity::mile_per_hour>(60.0);
         let grade = Ratio::new::<uom::si::ratio::percent>(0.0);
@@ -336,15 +330,14 @@ mod tests {
         assert!(elec > Energy::ZERO, "elec energy {elec:?} should be > 0.0");
 
         let soc = state_model.get_ratio(&state, fieldname::TRIP_SOC).unwrap();
-        let lower_bound = Ratio::new::<uom::si::ratio::percent>(40.0);
-        let upper_bound = Ratio::new::<uom::si::ratio::percent>(60.0);
+        let lower_bound = Ratio::new::<uom::si::ratio::percent>(30.0);
+        let upper_bound = Ratio::new::<uom::si::ratio::percent>(45.0);
 
-        assert!(soc < upper_bound, "soc {soc:?} should be < 60.0%");
-        assert!(soc > lower_bound, "soc {soc:?} should be > 40.0%");
+        assert!(soc < upper_bound, "soc {soc:?} should be < 45.0%");
+        assert!(soc > lower_bound, "soc {soc:?} should be > 30.0%");
     }
 
     #[test]
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
     fn test_bev_energy_model_regen() {
         let bat_cap = Energy::new::<uom::si::energy::kilowatt_hour>(60.0);
         let record = mock_prediction_model();
@@ -377,7 +370,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
     fn test_bev_battery_in_bounds_upper() {
         // starting at 100% SOC, even going downhill with regen, we shouldn't be able to exceed 100%
         let bat_cap = Energy::new::<uom::si::energy::kilowatt_hour>(60.0);
@@ -398,7 +390,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
     fn test_bev_battery_in_bounds_lower() {
         // starting at 1% SOC, even going uphill, we shouldn't be able to go below 0%
         let bat_cap = Energy::new::<uom::si::energy::kilowatt_hour>(60.0);
@@ -418,65 +409,19 @@ mod tests {
         assert!(battery_percent_soc >= Ratio::ZERO);
     }
 
-    #[ignore = "temporarily disabled during migration to Powertrain V2 models"]
+    /// loads the 2017 Chevrolet Bolt model from the test model library
     fn mock_prediction_model() -> Arc<PredictionModelRecord> {
-        // let bat_cap = *battery_capacity.0;
-        // let bat_unit = *battery_capacity.1;
-        todo!(); // fix below with powertrain V2
-                 /*
-                 let model_file_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                     .join("src")
-                     .join("model")
-                     .join("test")
-                     .join("2017_CHEVROLET_Bolt.bin");
-
-                 let model_filename = model_file_path.to_str().expect("test invariant failed");
-
-                 let feature_bounds = HashMap::from([
-                     (
-                         fieldname::EDGE_SPEED.to_string(),
-                         FeatureBounds {
-                             lower_bound: 0.0,
-                             upper_bound: 100.0,
-                             num_bins: 101,
-                         },
-                     ),
-                     (
-                         fieldname::EDGE_GRADE.to_string(),
-                         FeatureBounds {
-                             lower_bound: -0.2,
-                             upper_bound: 0.2,
-                             num_bins: 41,
-                         },
-                     ),
-                 ]);
-
-                 let input_features = vec![
-                     InputFeature::Speed {
-                         name: fieldname::EDGE_SPEED.to_string(),
-                         unit: Some(SpeedUnit::MPH),
-                     },
-                     InputFeature::Ratio {
-                         name: fieldname::EDGE_GRADE.to_string(),
-                         unit: Some(RatioUnit::Decimal),
-                     },
-                 ];
-                 let model_config = PredictionModelConfig::new(
-                              "Chevy Bolt".to_string(),
-                              model_filename.to_string(),
-                              ModelType::Interpolate {
-                                  underlying_model_type: Box::new(ModelType::Smartcore),
-                                  feature_bounds,
-                              },
-                              input_features,
-                              EnergyRateUnit::KWHPM,
-                              3000.0, // mass estimate in pounds
-                              Some(0.2),
-                              Some(1.3958),
-                          );
-                          let model_record =
-                              PredictionModelRecord::try_from(&model_config).expect("test invariant failed");
-                          Arc::new(model_record) */
+        let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("src/model/prediction/test/library")
+            .join("chevrolet/bolt_bev/2017/rf_c3326385")
+            .join("v1");
+        let file = std::fs::File::open(directory.join("metadata.json")).unwrap();
+        let mut config: PredictionModelConfig = serde_json::from_reader(file).unwrap();
+        config.estimator.model_file = directory
+            .join(&config.estimator.model_file)
+            .to_string_lossy()
+            .into_owned();
+        Arc::new(PredictionModelRecord::try_from(&config).unwrap())
     }
 
     fn mock_traversal_model(
