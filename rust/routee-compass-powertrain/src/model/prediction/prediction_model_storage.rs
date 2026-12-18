@@ -286,6 +286,8 @@ mod tests {
     use std::num::NonZeroU64;
 
     const CONFIG: &str = "toyota/camry_ice/2016/rf_base_67ae9982";
+    /// a config published in the Hugging Face model library
+    const HUGGING_FACE_CONFIG: &str = "toyota/camry_ice/2016/rf_b80965c8";
 
     fn fq(id: &str) -> ModelIdentifier {
         ModelIdentifier::FullyQualifiedId(id.to_string())
@@ -459,9 +461,15 @@ mod tests {
     #[ignore = "requires network access to huggingface.co"]
     fn test_find_model_metadata_path_downloads_from_hugging_face() {
         let pinned =
-            find_model_metadata_path(&fq(&format!("{CONFIG}/v1")), &[hugging_face()]).unwrap();
-        assert!(pinned.ends_with(Path::new("v2").join(CONFIG).join("v1").join(METADATA_FILE)));
-        let latest = find_model_metadata_path(&fq(CONFIG), &[hugging_face()]).unwrap();
+            find_model_metadata_path(&fq(&format!("{HUGGING_FACE_CONFIG}/v1")), &[hugging_face()])
+                .unwrap();
+        assert!(pinned.ends_with(
+            Path::new("v2")
+                .join(HUGGING_FACE_CONFIG)
+                .join("v1")
+                .join(METADATA_FILE)
+        ));
+        let latest = find_model_metadata_path(&fq(HUGGING_FACE_CONFIG), &[hugging_face()]).unwrap();
         for metadata in [pinned, latest] {
             assert!(metadata.is_file());
             assert!(metadata.with_file_name("model.onnx").is_file());
