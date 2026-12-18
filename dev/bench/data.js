@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797547677153,
+  "lastUpdate": 1797630071833,
   "repoUrl": "https://github.com/NatLabRockies/routee-compass",
   "entries": {
     "Rust Benchmark": [
@@ -5001,6 +5001,36 @@ window.BENCHMARK_DATA = {
             "name": "routee-compass/downtown denver example",
             "value": 2264426,
             "range": "± 65734",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "73398481+admrtin@users.noreply.github.com",
+            "name": "Adam Martin",
+            "username": "admrtin"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fc27f005ace3c1d416fbf42bfedd3d3a71321e7b",
+          "message": "Merge pull request #607 from NatLabRockies/amm/prediction-model-loader-abstractions\n\nIntroduce model storages for searching local Powertrain V2 energy model libraries",
+          "timestamp": "2026-12-18T14:35:30-07:00",
+          "tree_id": "4e86db242dca0bd6e34fed55879daf51dd1d7d2c",
+          "url": "https://github.com/NatLabRockies/routee-compass/commit/fc27f005ace3c1d416fbf42bfedd3d3a71321e7b"
+        },
+        "date": 1797630071108,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "routee-compass/downtown denver example",
+            "value": 1696522,
+            "range": "± 64551",
             "unit": "ns/iter"
           }
         ]
