@@ -2,8 +2,9 @@
 //! [model library](https://huggingface.co/NatLabRockies/routee-powertrain-model-library):
 //! `<repository_directory>/<make>/<vehicle_slug>/<year>/<config_slug>/v<N>/metadata.json`
 use crate::model::model_identifier::ModelIdentifier;
+use crate::model::prediction::relative_model_path::RelativeModelPath;
 use serde::{Deserialize, Serialize};
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 const METADATA_FILE: &str = "metadata.json";
 const DEFAULT_HUGGING_FACE_REPO_ID: &str = "NatLabRockies/routee-powertrain-model-library";
@@ -50,24 +51,10 @@ pub fn find_model_metadata_path(
     let mut searched = vec![];
 
     for storage in storages {
-        match storage {
-            PredictionModelStorage::Local {
-                repository_directory,
-            } => {
-                if let Some(path) =
-                    find_local(Path::new(repository_directory), &relative_model_path)?
-                {
-                    return Ok(path);
-                }
-                searched.push(format!("local '{repository_directory}'"));
-            }
-            PredictionModelStorage::HuggingFace { repo_id, .. } => {
-                // TODO: check the Hugging Face cache, then download the model into it.
-                let repo_id = repo_id.as_deref().unwrap_or(DEFAULT_HUGGING_FACE_REPO_ID);
-                log::warn!("skipping Hugging Face source '{repo_id}': not yet supported");
-                searched.push(format!("hugging face '{repo_id}' (not yet supported)"));
-            }
+        if let Some(path) = storage.find(&relative_model_path)? {
+            return Ok(path);
         }
+        searched.push(format!("{storage:?}"));
     }
     Err(PredictionModelStorageError::NotFound {
         identifier: identifier.to_string(),
@@ -75,79 +62,24 @@ pub fn find_model_metadata_path(
     })
 }
 
-/// a model's location relative to the library root
-struct RelativeModelPath {
-    to_config_slug: PathBuf, // `<make>/<vehicle_slug>/<year>/<config_slug>`
-    version: Option<u64>, // the `<to_config_slug>/v<N>` directory. `None` selects the latest version
-}
-
-impl TryFrom<&ModelIdentifier> for RelativeModelPath {
-    type Error = PredictionModelStorageError;
-
-    fn try_from(identifier: &ModelIdentifier) -> Result<Self, Self::Error> {
-        // attempt to convert the identifier to its `FullyQualifiedId` representation.
-        let fully_qualified_identifier = identifier.to_fully_qualified().map_err(|e| {
-            PredictionModelStorageError::InvalidIdentifier(identifier.to_string(), e.to_string())
-        })?;
-
-        // attempt to convert the fully qualified ID to a Path. If it's still structured, throw an error.
-        let path = match &fully_qualified_identifier {
-            ModelIdentifier::FullyQualifiedId(id) => Path::new(id),
-            ModelIdentifier::StructuredId { .. } => {
-                return Err(PredictionModelStorageError::InvalidIdentifier(
-                    identifier.to_string(),
-                    "could not convert to a fully qualified id".to_string(),
-                ))
+impl PredictionModelStorage {
+    /// returns the model's `metadata.json` path within this storage, or `None` if it is not present.
+    /// if the relative model path has no version, the *latest* version in this storage is used.
+    pub(crate) fn find(
+        &self,
+        relative_model_path: &RelativeModelPath,
+    ) -> Result<Option<PathBuf>, PredictionModelStorageError> {
+        match self {
+            PredictionModelStorage::Local {
+                repository_directory,
+            } => find_local(Path::new(repository_directory), relative_model_path),
+            PredictionModelStorage::HuggingFace { repo_id, .. } => {
+                // TODO: check the Hugging Face cache, then download the model into it.
+                let repo_id = repo_id.as_deref().unwrap_or(DEFAULT_HUGGING_FACE_REPO_ID);
+                log::warn!("skipping Hugging Face source '{repo_id}': not yet supported");
+                Ok(None)
             }
-        };
-
-        RelativeModelPath::try_from(path)
-    }
-}
-
-impl TryFrom<&Path> for RelativeModelPath {
-    type Error = PredictionModelStorageError;
-
-    fn try_from(path: &Path) -> Result<Self, Self::Error> {
-        // Checks if the path contains any invalid characters (for a relative path).
-        let is_valid_relative_path = path.components().all(|c| matches!(c, Component::Normal(_)));
-
-        if !is_valid_relative_path {
-            return Err(PredictionModelStorageError::InvalidModelPath(
-                path.to_path_buf(),
-                "must be a relative path of file names".to_string(),
-            ));
         }
-
-        let (to_config_slug, version) = match path.components().count() {
-            4 => (path, None), // no version specified
-            5 => (
-                path.parent().unwrap_or(path),
-                path.file_name().and_then(|name| name.to_str()),
-            ), // version specified
-            _ => {
-                return Err(PredictionModelStorageError::InvalidModelPath(
-                    path.to_path_buf(),
-                    "expected 'make/vehicle_slug/year/config_slug[/v<N>]'".to_string(),
-                ))
-            }
-        };
-
-        let version = version
-            .map(|v| {
-                v.strip_prefix('v').unwrap_or(v).parse().map_err(|_| {
-                    PredictionModelStorageError::InvalidModelPath(
-                        path.to_path_buf(),
-                        "version must be 'v<N>' or '<N>'".to_string(),
-                    )
-                })
-            })
-            .transpose()?;
-
-        Ok(RelativeModelPath {
-            to_config_slug: to_config_slug.to_path_buf(),
-            version,
-        })
     }
 }
 

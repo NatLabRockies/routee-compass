@@ -6,6 +6,7 @@ mod prediction_model_config;
 pub mod prediction_model_ops;
 mod prediction_model_record;
 mod prediction_model_storage;
+pub mod relative_model_path;
 pub mod routee_powertrain_v2_metadata;
 pub mod smartcore;
 
