@@ -67,7 +67,7 @@ pub fn find_model_metadata_path(
         if let Some(path) = storage.find(&relative_model_path)? {
             return Ok(path);
         }
-        searched.push(format!("{storage:?}"));
+        searched.push(storage.to_string());
     }
     Err(PredictionModelStorageError::NotFound {
         identifier: identifier.to_string(),
@@ -96,6 +96,31 @@ impl PredictionModelStorage {
                     .as_deref()
                     .unwrap_or(DEFAULT_HUGGING_FACE_SUBFOLDER);
                 find_hugging_face(repo_id, revision.as_deref(), subfolder, relative_model_path)
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for PredictionModelStorage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            PredictionModelStorage::Local {
+                repository_directory,
+            } => write!(f, "local '{repository_directory}'"),
+            PredictionModelStorage::HuggingFace {
+                repo_id,
+                revision,
+                subfolder,
+            } => {
+                let repo_id = repo_id.as_deref().unwrap_or(DEFAULT_HUGGING_FACE_REPO_ID);
+                let revision = revision.as_deref().unwrap_or("main");
+                let subfolder = subfolder
+                    .as_deref()
+                    .unwrap_or(DEFAULT_HUGGING_FACE_SUBFOLDER);
+                write!(
+                    f,
+                    "hugging face '{repo_id}' (revision '{revision}', subfolder '{subfolder}')"
+                )
             }
         }
     }
