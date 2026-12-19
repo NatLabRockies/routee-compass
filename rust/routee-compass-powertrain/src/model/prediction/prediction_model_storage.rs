@@ -18,7 +18,7 @@ const DEFAULT_HUGGING_FACE_SUBFOLDER: &str = "v2"; // should we instead default 
 
 /// a local or huggingface location where prediction models are stored
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PredictionModelStorage {
     /// a local directory containing a model library (<make>/<vehicle_slug>/<year>/...)
     Local { repository_directory: String },
