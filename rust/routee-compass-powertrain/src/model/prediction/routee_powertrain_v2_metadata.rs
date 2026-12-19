@@ -136,6 +136,18 @@ pub enum Composite {
     },
 }
 
+impl Composite {
+    /// the models that this composite entry points to
+    pub fn model_references(&self) -> Vec<&ModelReference> {
+        match self {
+            Composite::Phev {
+                charge_depleting,
+                charge_sustaining,
+            } => vec![charge_depleting, charge_sustaining],
+        }
+    }
+}
+
 /// points to a model in the same library
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ModelReference {

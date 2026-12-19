@@ -3,13 +3,16 @@
 //! `<repository_directory>/<make>/<vehicle_slug>/<year>/<config_slug>/v<N>/metadata.json`
 use crate::model::model_identifier::ModelIdentifier;
 use crate::model::prediction::relative_model_path::RelativeModelPath;
-use hf_hub::{repository::RepoTreeEntry, HFClientSync, HFError};
+use crate::model::prediction::routee_powertrain_v2_metadata::{Composite, ModelReference};
+use hf_hub::{repository::RepoTreeEntry, HFClientSync, HFError, HFRepositorySync, RepoTypeModel};
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 const METADATA_FILE: &str = "metadata.json";
+/// the field that the metadata of a composite entry has in place of an estimator
+const COMPOSITE: &str = "composite";
 const DEFAULT_HUGGING_FACE_REPO_ID: &str = "NatLabRockies/routee-powertrain-model-library";
 const DEFAULT_HUGGING_FACE_SUBFOLDER: &str = "v2"; // should we instead default to the latest HF subfolder? Powertrain v<N>?
 
@@ -187,17 +190,8 @@ fn find_hugging_face(
     let (owner, name) = hf_hub::split_id(repo_id);
     let repo = HFClientSync::new()?.model(owner, name);
 
-    // Hugging Face repo paths are '/'-separated on every platform
-    let config_slug_dir = Path::new(subfolder)
-        .join(&relative_model_path.to_config_slug)
-        .iter()
-        .map(|component| component.to_string_lossy())
-        .join("/");
+    let config_slug_dir = hugging_face_repo_path(subfolder, &relative_model_path.to_config_slug);
 
-    // TODO: for PHEV's we need to return two paths (one to charge sustaining model, one to charge depleting model)
-    // We can do this by accessing the composite field of the PHEV's metadata.
-    // metadata.composite.models.charge_depleting && metadata.composite.models.charge_sustaining
-    // there is also a "type" field that may need to match. E.g., if metadata.composite.type == "phev" then (sustain/depleting models)
     let version = match relative_model_path.version {
         Some(version) => version, // A model version folder was supplied by the user.
         None => {
@@ -238,30 +232,120 @@ fn find_hugging_face(
         result => result?,
     };
 
-    // a cached metadata.json can come from an older commit of `revision`, so download the model from the metadata's
-    // commit to cache both files in the same snapshot directory.
-    let model_file = read_model_file(&metadata)?;
+    // a cached metadata.json can come from an older commit of `revision`, so download the files it needs from the
+    // metadata's commit to cache them all in the same snapshot directory.
     let commit = snapshot_commit(&metadata, &metadata_path).or(revision);
-    repo.download_file()
-        .filename(format!("{version_dir}/{model_file}"))
-        .maybe_revision(commit)
-        .send()?;
+    let metadata_json = read_metadata(&metadata)?;
+    match read_composite(&metadata_json, &metadata)? {
+        None => download_estimator_file(&repo, &metadata_json, &metadata, &version_dir, commit)?,
+        // a composite entry has no model file of its own. the energy model builder reads the models it points to
+        // from the same library, so cache each of them at its library path.
+        Some(composite) => {
+            for reference in composite.model_references() {
+                let reference_dir = referenced_version_dir(subfolder, reference)?;
+                download_model_with_metadata(&repo, &reference_dir, commit)?;
+            }
+        }
+    }
 
     Ok(Some(metadata)) // The path to the downloaded file on the local machine, in the HF cache
 }
 
-/// returns the model file named by `estimator.model_file` in a model's `metadata.json`
-fn read_model_file(metadata_path: &Path) -> Result<String, PredictionModelStorageError> {
-    let invalid =
-        |reason: String| PredictionModelStorageError::InvalidMetadata(metadata_path.into(), reason);
+/// returns a repo path below `subfolder`. Hugging Face repo paths are '/'-separated
+fn hugging_face_repo_path(subfolder: &str, relative_path: &Path) -> String {
+    Path::new(subfolder)
+        .join(relative_path)
+        .iter()
+        .map(|component| component.to_string_lossy())
+        .join("/")
+}
+
+/// returns the repo directory `<subfolder>/<model_key>/v<N>` of a model that a composite entry points to.
+fn referenced_version_dir(
+    subfolder: &str,
+    reference: &ModelReference,
+) -> Result<String, PredictionModelStorageError> {
+    let versioned_key = Path::new(&reference.model_key).join(format!("v{}", reference.version));
+    let relative_model_path = RelativeModelPath::try_from(versioned_key.as_path())?;
+    if relative_model_path.version != Some(reference.version) {
+        return Err(PredictionModelStorageError::InvalidModelPath(
+            versioned_key,
+            "expected 'make/vehicle_slug/year/config_slug/v<N>'".to_string(),
+        ));
+    }
+    let config_slug_dir = hugging_face_repo_path(subfolder, &relative_model_path.to_config_slug);
+    Ok(format!("{config_slug_dir}/v{}", reference.version))
+}
+
+/// downloads `metadata.json`, then the estimator file it names, from the repo directory `version_dir`
+fn download_model_with_metadata(
+    repo: &HFRepositorySync<RepoTypeModel>,
+    version_dir: &str,
+    commit: Option<&str>,
+) -> Result<(), PredictionModelStorageError> {
+    let metadata_path = repo
+        .download_file()
+        .filename(format!("{version_dir}/{METADATA_FILE}"))
+        .maybe_revision(commit)
+        .send()?;
+    let metadata = read_metadata(&metadata_path)?;
+    download_estimator_file(repo, &metadata, &metadata_path, version_dir, commit)
+}
+
+/// downloads only `estimator.model_file`, using already-loaded metadata
+fn download_estimator_file(
+    repo: &HFRepositorySync<RepoTypeModel>,
+    metadata: &serde_json::Value,
+    metadata_path: &Path, // the cached `metadata.json`, for error messages
+    version_dir: &str,    // the repo directory containing `metadata.json`
+    commit: Option<&str>,
+) -> Result<(), PredictionModelStorageError> {
+    let model_file = read_model_file(metadata, metadata_path)?;
+    repo.download_file()
+        .filename(format!("{version_dir}/{model_file}"))
+        .maybe_revision(commit)
+        .send()?;
+    Ok(())
+}
+
+/// reads a model's `metadata.json`
+fn read_metadata(metadata_path: &Path) -> Result<serde_json::Value, PredictionModelStorageError> {
     let contents = std::fs::read_to_string(metadata_path).map_err(|source| {
         PredictionModelStorageError::Io {
             path: metadata_path.into(),
             source,
         }
     })?;
-    let metadata: serde_json::Value =
-        serde_json::from_str(&contents).map_err(|e| invalid(e.to_string()))?;
+    serde_json::from_str(&contents).map_err(|e| {
+        PredictionModelStorageError::InvalidMetadata(metadata_path.into(), e.to_string())
+    })
+}
+
+/// returns the `composite` entry of a model's `metadata.json`, or `None` if the model is a single estimator
+fn read_composite(
+    metadata: &serde_json::Value,
+    metadata_path: &Path, // for error messages
+) -> Result<Option<Composite>, PredictionModelStorageError> {
+    metadata
+        .get(COMPOSITE)
+        .map(|composite| {
+            serde_json::from_value(composite.clone()).map_err(|e| {
+                PredictionModelStorageError::InvalidMetadata(
+                    metadata_path.into(),
+                    format!("invalid '{COMPOSITE}': {e}"),
+                )
+            })
+        })
+        .transpose()
+}
+
+/// returns the model file named by `estimator.model_file` in a model's `metadata.json`
+fn read_model_file(
+    metadata: &serde_json::Value,
+    metadata_path: &Path, // for error messages
+) -> Result<String, PredictionModelStorageError> {
+    let invalid =
+        |reason: String| PredictionModelStorageError::InvalidMetadata(metadata_path.into(), reason);
     let model_file = metadata
         .pointer("/estimator/model_file")
         .and_then(serde_json::Value::as_str)
@@ -456,12 +540,9 @@ mod tests {
 
     #[test]
     fn test_read_model_file_requires_a_file_name() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join(METADATA_FILE);
         let read = |model_file: &str| {
             let metadata = serde_json::json!({ "estimator": { "model_file": model_file } });
-            std::fs::write(&path, metadata.to_string()).unwrap();
-            read_model_file(&path)
+            read_model_file(&metadata, Path::new(METADATA_FILE))
         };
         assert_eq!(read("model.onnx").unwrap(), "model.onnx");
         for model_file in ["../model.onnx", "/tmp/model.onnx", "onnx/model.onnx", ""] {
@@ -471,6 +552,31 @@ mod tests {
                     Err(PredictionModelStorageError::InvalidMetadata(..))
                 ),
                 "{model_file}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_referenced_version_dir_requires_a_library_model_key() {
+        let reference = |model_key: &str| ModelReference {
+            model_key: model_key.to_string(),
+            version: 1,
+            model_digest: None,
+        };
+        let dir = referenced_version_dir("v2", &reference(HUGGING_FACE_CONFIG)).unwrap();
+        assert_eq!(dir, format!("v2/{HUGGING_FACE_CONFIG}/v1"));
+        for model_key in [
+            "toyota/../../../outside",
+            "/toyota/camry_ice/2016/rf_b80965c8",
+            "toyota/camry_ice/2016",
+            &format!("{HUGGING_FACE_CONFIG}/v1"),
+        ] {
+            assert!(
+                matches!(
+                    referenced_version_dir("v2", &reference(model_key)),
+                    Err(PredictionModelStorageError::InvalidModelPath(..))
+                ),
+                "{model_key}"
             );
         }
     }
@@ -498,6 +604,22 @@ mod tests {
         for metadata in [pinned, latest] {
             assert!(metadata.is_file());
             assert!(metadata.with_file_name("model.onnx").is_file());
+        }
+    }
+
+    #[test]
+    #[ignore = "requires network access to huggingface.co"]
+    fn test_find_model_metadata_path_downloads_composite_models_from_hugging_face() {
+        let composite = "chevrolet/volt_phev/2016/rf_c3326385/v1";
+        let metadata = find_model_metadata_path(&fq(composite), &[hugging_face()]).unwrap();
+        // the energy model builder finds referenced models relative to the library directory
+        let library = metadata.ancestors().nth(6).unwrap();
+        for mode in ["charge_depleting", "charge_sustaining"] {
+            let model_dir = library
+                .join(format!("chevrolet/volt_phev/2016/rf_{mode}_c3326385"))
+                .join("v1");
+            assert!(model_dir.join(METADATA_FILE).is_file(), "{mode}");
+            assert!(model_dir.join("model.onnx").is_file(), "{mode}");
         }
     }
 
