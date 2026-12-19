@@ -1,4 +1,6 @@
+mod hugging_face_storage;
 pub mod interpolation;
+mod local_storage;
 mod model_type;
 pub mod onnx;
 mod prediction_model;
