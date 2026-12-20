@@ -1,25 +1,31 @@
-//! Locates RouteE Powertrain V2 model files. Assumes that any `repository_directory` mirrors the scaffolding in
-//! [model library](https://huggingface.co/NatLabRockies/routee-powertrain-model-library):
+//! Locates RouteE Powertrain V2 model files. Assumes that any `repository_directory` (or Hugging Face `subfolder`)
+//! mirrors the scaffolding in [model library](https://huggingface.co/NatLabRockies/routee-powertrain-model-library):
 //! `<repository_directory>/<make>/<vehicle_slug>/<year>/<config_slug>/v<N>/metadata.json`
 use crate::model::model_identifier::ModelIdentifier;
 use crate::model::prediction::relative_model_path::RelativeModelPath;
+use crate::model::prediction::{hugging_face_storage, local_storage};
+use hf_hub::HFError;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-const METADATA_FILE: &str = "metadata.json";
-const DEFAULT_HUGGING_FACE_REPO_ID: &str = "NatLabRockies/routee-powertrain-model-library";
+pub(super) const METADATA_FILE: &str = "metadata.json";
 
 /// a local or huggingface location where prediction models are stored
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PredictionModelStorage {
     /// a local directory containing a model library (<make>/<vehicle_slug>/<year>/...)
     Local { repository_directory: String },
-    /// a Hugging Face model library. not yet supported; skipped during lookup.
+    /// a Hugging Face model library. a model's `metadata.json` and the model file it names are downloaded into the
+    /// default Hugging Face cache (`HF_HUB_CACHE`, `$HF_HOME/hub`, or `~/.cache/huggingface/hub`) and reused from there.
     HuggingFace {
+        /// defaults to `NatLabRockies/routee-powertrain-model-library`
         repo_id: Option<String>,
+        /// a branch, tag, or commit hash. defaults to `main`
         revision: Option<String>,
-        cache_dir: Option<String>,
+        /// the directory within the repo containing the model library (<make>/<vehicle_slug>/<year>/...).
+        /// defaults to `v2`
+        subfolder: Option<String>,
     },
 }
 
@@ -29,6 +35,8 @@ pub enum PredictionModelStorageError {
     InvalidIdentifier(String, String),
     #[error("invalid model path '{}': {}", .0.display(), .1)]
     InvalidModelPath(PathBuf, String),
+    #[error("invalid model metadata '{}': {}", .0.display(), .1)]
+    InvalidMetadata(PathBuf, String),
     #[error("model '{identifier}' not found in any storage location: [{}]", searched.join(", "))]
     NotFound {
         identifier: String,
@@ -39,6 +47,8 @@ pub enum PredictionModelStorageError {
         path: PathBuf,
         source: std::io::Error,
     },
+    #[error("hugging face request failed: {0}")]
+    HuggingFace(#[from] HFError),
 }
 
 /// returns the path to the model's `metadata.json` from the first storage location containing it.
@@ -48,13 +58,13 @@ pub fn find_model_metadata_path(
     storages: &[PredictionModelStorage],
 ) -> Result<PathBuf, PredictionModelStorageError> {
     let relative_model_path = RelativeModelPath::try_from(identifier)?;
-    let mut searched = vec![];
+    let mut searched = vec![]; // the names of storages that have already been searched.
 
     for storage in storages {
         if let Some(path) = storage.find(&relative_model_path)? {
             return Ok(path);
         }
-        searched.push(format!("{storage:?}"));
+        searched.push(storage.to_string());
     }
     Err(PredictionModelStorageError::NotFound {
         identifier: identifier.to_string(),
@@ -72,60 +82,62 @@ impl PredictionModelStorage {
         match self {
             PredictionModelStorage::Local {
                 repository_directory,
-            } => find_local(Path::new(repository_directory), relative_model_path),
-            PredictionModelStorage::HuggingFace { repo_id, .. } => {
-                // TODO: check the Hugging Face cache, then download the model into it.
-                let repo_id = repo_id.as_deref().unwrap_or(DEFAULT_HUGGING_FACE_REPO_ID);
-                log::warn!("skipping Hugging Face source '{repo_id}': not yet supported");
-                Ok(None)
+            } => local_storage::find(Path::new(repository_directory), relative_model_path),
+            PredictionModelStorage::HuggingFace {
+                repo_id,
+                revision,
+                subfolder,
+            } => {
+                let repo_id = repo_id
+                    .as_deref()
+                    .unwrap_or(hugging_face_storage::DEFAULT_REPO_ID); // if the user specifies a HF repo ID then we can try to use that, otherwise we default to ours
+                let subfolder = subfolder
+                    .as_deref()
+                    .unwrap_or(hugging_face_storage::DEFAULT_SUBFOLDER);
+                hugging_face_storage::find(
+                    repo_id,
+                    revision.as_deref(),
+                    subfolder,
+                    relative_model_path,
+                )
             }
         }
     }
 }
 
-/// returns the model's `metadata.json` path within a local storage, or `None` if it is not present.
-fn find_local(
-    repository_directory: &Path, // the directory containing `<make>/<vehicle_slug>/<year>/...`
-    relative_model_path: &RelativeModelPath, // the model's location relative to the root of the repository
-) -> Result<Option<PathBuf>, PredictionModelStorageError> {
-    let config_slug_dir = repository_directory.join(&relative_model_path.to_config_slug); // .../<to_config_slug>
-
-    let metadata_path = |version: u64| {
-        config_slug_dir
-            .join(format!("v{version}"))
-            .join(METADATA_FILE)
-    };
-
-    match relative_model_path.version {
-        Some(version) => {
-            let path = metadata_path(version);
-            Ok(path.is_file().then_some(path)) // Ok(None) if the version isn't here, so other storages are searched.
-        }
-        None => {
-            // check which version folders are available in the config_slug_dir
-            let entries = match std::fs::read_dir(&config_slug_dir) {
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-                result => result.map_err(|source| PredictionModelStorageError::Io {
-                    path: config_slug_dir.clone(),
-                    source,
-                })?,
-            };
-
-            let latest = entries
-                .filter_map(|e| {
-                    e.ok()?
-                        .file_name()
-                        .to_str()?
-                        .strip_prefix('v')?
-                        .parse()
-                        .ok()
-                })
-                .filter(|version| metadata_path(*version).is_file())
-                .max(); // max takes the latest.
-
-            Ok(latest.map(metadata_path))
+impl std::fmt::Display for PredictionModelStorage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            PredictionModelStorage::Local {
+                repository_directory,
+            } => write!(f, "local '{repository_directory}'"),
+            PredictionModelStorage::HuggingFace {
+                repo_id,
+                revision,
+                subfolder,
+            } => {
+                let repo_id = repo_id
+                    .as_deref()
+                    .unwrap_or(hugging_face_storage::DEFAULT_REPO_ID);
+                let revision = revision.as_deref().unwrap_or("main");
+                let subfolder = subfolder
+                    .as_deref()
+                    .unwrap_or(hugging_face_storage::DEFAULT_SUBFOLDER);
+                write!(
+                    f,
+                    "hugging face '{repo_id}' (revision '{revision}', subfolder '{subfolder}')"
+                )
+            }
         }
     }
+}
+
+/// parses a model version directory name `v<N>`. non-canonical names such as `v05` or `v+5` are rejected, since
+/// the version `N` is later formatted back into the directory name `v<N>`.
+pub(super) fn parse_model_version_dir(name: &str) -> Option<u64> {
+    let digits = name.strip_prefix('v')?;
+    let version: u64 = digits.parse().ok()?;
+    (version.to_string() == digits).then_some(version)
 }
 
 #[cfg(test)]
@@ -143,6 +155,14 @@ mod tests {
         let repository_directory = dir.path().to_string_lossy().into_owned();
         PredictionModelStorage::Local {
             repository_directory,
+        }
+    }
+
+    fn hugging_face() -> PredictionModelStorage {
+        PredictionModelStorage::HuggingFace {
+            repo_id: None, // all just default to the current v2/ folder of powertrain v2.
+            revision: None,
+            subfolder: None,
         }
     }
 
@@ -204,32 +224,9 @@ mod tests {
     }
 
     #[test]
-    fn test_find_model_metadata_path_selects_version() {
-        let dir = local_library(&[1, 2, 10]);
-        // an incomplete version directory without metadata.json is skipped
-        let incomplete = metadata_path(&dir, 11).with_file_name("model.onnx"); // replace v11/metadata.json with v11/model.onnx
-        std::fs::create_dir_all(incomplete.parent().unwrap()).unwrap();
-        std::fs::write(incomplete, "").unwrap();
-        let storages = [local(&dir)];
-        let latest = find_model_metadata_path(&fq(CONFIG), &storages).unwrap();
-        assert_eq!(
-            latest,
-            metadata_path(&dir, 10),
-            "incomplete v11 directory should be skipped"
-        );
-        let pinned = find_model_metadata_path(&fq(&format!("{CONFIG}/v2")), &storages).unwrap();
-        assert_eq!(pinned, metadata_path(&dir, 2));
-    }
-
-    #[test]
     fn test_find_model_metadata_path_searches_storage_in_order() {
         let (empty, first, second) = (local_library(&[]), local_library(&[1]), local_library(&[2]));
-        let hugging_face = PredictionModelStorage::HuggingFace {
-            repo_id: None,
-            revision: None,
-            cache_dir: None,
-        };
-        let storages = [hugging_face, local(&empty), local(&first), local(&second)];
+        let storages = [local(&empty), local(&first), local(&second)];
         let path = find_model_metadata_path(&fq(CONFIG), &storages).unwrap();
         assert_eq!(path, metadata_path(&first, 1));
     }
@@ -242,6 +239,55 @@ mod tests {
                 assert_eq!(searched.len(), 1)
             }
             other => panic!("expected NotFound, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_parse_model_version_dir() {
+        assert_eq!(parse_model_version_dir("v0"), Some(0));
+        assert_eq!(parse_model_version_dir("v10"), Some(10));
+        for name in ["10", "v", "v05", "v+5", "v-1", "v1a", "V1"] {
+            assert_eq!(parse_model_version_dir(name), None, "{name}");
+        }
+    }
+
+    #[test]
+    #[ignore = "requires network access to huggingface.co"]
+    fn test_find_model_metadata_path_skips_models_missing_from_hugging_face() {
+        let dir = local_library(&[999]);
+        let storages = [hugging_face(), local(&dir)];
+        // the version is not in the Hugging Face repo
+        let path = find_model_metadata_path(&fq(&format!("{CONFIG}/v999")), &storages).unwrap();
+        assert_eq!(path, metadata_path(&dir, 999));
+        // the config slug is not in either storage
+        match find_model_metadata_path(&fq("toyota/camry_ice/2016/not_a_config"), &storages) {
+            Err(PredictionModelStorageError::NotFound { searched, .. }) => {
+                assert_eq!(searched.len(), 2)
+            }
+            other => panic!("expected NotFound, got {other:?}"),
+        }
+    }
+
+    #[test]
+    #[ignore = "requires network access to huggingface.co"]
+    fn test_find_model_metadata_path_reports_missing_hugging_face_revision() {
+        let dir = local_library(&[1]);
+        let storages = [
+            PredictionModelStorage::HuggingFace {
+                repo_id: None,
+                revision: Some("not-a-revision".to_string()),
+                subfolder: None,
+            },
+            local(&dir),
+        ];
+        // a bad revision must not fall through to the local storage, with or without a version
+        for id in [CONFIG.to_string(), format!("{CONFIG}/v1")] {
+            match find_model_metadata_path(&fq(&id), &storages) {
+                Err(PredictionModelStorageError::HuggingFace(HFError::RevisionNotFound {
+                    ..
+                })) => {}
+                other => panic!("{id}: expected RevisionNotFound, got {other:?}"),
+            }
         }
     }
 }
