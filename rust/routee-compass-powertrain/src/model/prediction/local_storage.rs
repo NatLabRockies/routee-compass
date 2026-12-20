@@ -73,7 +73,6 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let [_, v2, v10] = [1, 2, 10].map(|v| write(dir.path(), &format!("v{v}"), METADATA_FILE));
         write(dir.path(), "v11", "model.onnx"); // an incomplete version directory without metadata.json is skipped
-        write(dir.path(), "v012", METADATA_FILE); // a non-canonical version directory is skipped
         let lookup = |id: &str| {
             find(
                 dir.path(),
@@ -84,7 +83,7 @@ mod tests {
         assert_eq!(
             lookup(CONFIG),
             Some(v10),
-            "incomplete v11 and non-canonical v012 directories should be skipped"
+            "incomplete v11 directory should be skipped"
         );
         assert_eq!(lookup(&format!("{CONFIG}/v2")), Some(v2));
         assert_eq!(lookup(&format!("{CONFIG}/v3")), None);

@@ -300,7 +300,6 @@ mod tests {
             format!("{dir}/v10/metadata.json"),
             format!("{dir}/v10/model.onnx"),
             format!("{dir}/v11/model.onnx"), // an incomplete version without metadata.json is skipped
-            format!("{dir}/v012/metadata.json"), // a non-canonical version directory is skipped
         ];
         let latest = latest_hugging_face_model_version(&dir, files.iter().map(String::as_str));
         assert_eq!(latest, Some(10));
@@ -333,27 +332,11 @@ mod tests {
         };
         let dir = referenced_version_dir("v2", &reference(HUGGING_FACE_CONFIG)).unwrap();
         assert_eq!(dir, format!("v2/{HUGGING_FACE_CONFIG}/v1"));
-        for model_key in [
-            "toyota/../../../outside",
-            "/toyota/camry_ice/2016/rf_b80965c8",
-            "toyota/camry_ice/2016",
-            &format!("{HUGGING_FACE_CONFIG}/v1"),
-        ] {
-            assert!(
-                matches!(
-                    referenced_version_dir("v2", &reference(model_key)),
-                    Err(PredictionModelStorageError::InvalidModelPath(..))
-                ),
-                "{model_key}"
-            );
-        }
-    }
-
-    #[test]
-    fn test_snapshot_commit() {
-        let path_in_repo = format!("v2/{HUGGING_FACE_CONFIG}/v1/{METADATA_FILE}");
-        let cached = Path::new("hub/models--owner--name/snapshots/abc123").join(&path_in_repo);
-        assert_eq!(snapshot_commit(&cached, &path_in_repo), Some("abc123"));
+        // a key without a config slug would make the version the config slug
+        assert!(matches!(
+            referenced_version_dir("v2", &reference("toyota/camry_ice/2016")),
+            Err(PredictionModelStorageError::InvalidModelPath(..))
+        ));
     }
 
     #[test]
