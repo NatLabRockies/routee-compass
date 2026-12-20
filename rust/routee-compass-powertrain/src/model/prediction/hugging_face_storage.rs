@@ -8,7 +8,7 @@ use crate::model::prediction::routee_powertrain_v2_metadata::{Composite, ModelRe
 use hf_hub::{repository::RepoTreeEntry, HFClientSync, HFError, HFRepositorySync, RepoTypeModel};
 use itertools::Itertools;
 use std::ffi::OsStr;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 pub(super) const DEFAULT_REPO_ID: &str = "NatLabRockies/routee-powertrain-model-library";
 pub(super) const DEFAULT_SUBFOLDER: &str = "v2"; // should we instead default to the latest HF subfolder? Powertrain v<N>?
@@ -145,8 +145,9 @@ fn check_hugging_face_revision(
 fn hugging_face_repo_path(subfolder: &str, relative_path: &Path) -> String {
     Path::new(subfolder)
         .join(relative_path)
-        .iter()
-        .map(|component| component.to_string_lossy())
+        .components()
+        .filter(|component| !matches!(component, Component::CurDir))
+        .map(|component| component.as_os_str().to_string_lossy())
         .join("/")
 }
 
