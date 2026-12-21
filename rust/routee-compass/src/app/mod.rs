@@ -1,4 +1,5 @@
 pub mod bindings;
+#[cfg(feature = "cli")]
 pub mod cli;
 pub mod compass;
 pub mod geom;
