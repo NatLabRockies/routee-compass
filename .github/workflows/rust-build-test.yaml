@@ -52,3 +52,20 @@ jobs:
       - name: Run cargo sort --check
         working-directory: ./rust
         run: cargo sort --check --workspace
+
+  minimal-versions:
+    name: RouteE-Compass Minimal Versions
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6.0.2
+
+      - name: Setup Rust and cargo-minimal-versions
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup toolchain install nightly --profile minimal --no-self-update
+          cargo install cargo-minimal-versions --locked
+
+      - name: Check minimal direct dependency versions
+        working-directory: ./rust
+        run: cargo minimal-versions check --workspace --direct --all-targets
