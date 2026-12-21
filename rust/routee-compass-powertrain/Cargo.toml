@@ -13,7 +13,6 @@ exclude = ["test", "**/.DS_Store", "target/"]
 [dependencies]
 bincode = { workspace = true }
 config = { workspace = true }
-env_logger = { workspace = true }
 geo = { workspace = true }
 itertools = { workspace = true }
 kdam = { workspace = true }
