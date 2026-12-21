@@ -64,7 +64,7 @@ jobs:
         run: |
           rustup show active-toolchain || rustup toolchain install
           rustup toolchain install nightly --profile minimal --no-self-update
-          cargo install cargo-minimal-versions --locked
+          cargo install cargo-minimal-versions cargo-hack --locked
 
       - name: Check minimal direct dependency versions
         working-directory: ./rust
