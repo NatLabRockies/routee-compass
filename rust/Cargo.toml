@@ -28,7 +28,7 @@ fasteval = "0.2"
 flate2 = "1.1"
 geo = { version = "0.34", features = ["use-serde"] }
 geo-traits = "0.3"
-geo-types = "0.7"
+geo-types = "0.7.21"
 geojson = { version = "1.0" }
 heck = { version = "0.5" }
 indexmap = "2.12"
