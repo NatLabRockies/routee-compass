@@ -39,7 +39,7 @@ kdam = "0.6"
 log = "0.4"
 ndarray = "0.17"
 ninterp = "0.11"
-ordered-float = { version = "5.1", features = ["serde"] }
+ordered-float = { version = "5.5", features = ["serde"] }
 ordered_hash_map = { version = "0.6", features = ["serde"] }
 ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "ndarray", "copy-dylibs", "download-binaries", "tls-native"] }
 parquet = "60.2"
