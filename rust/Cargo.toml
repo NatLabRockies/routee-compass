@@ -13,12 +13,12 @@ members = [
 version = "0.19.5"
 
 [workspace.dependencies]
-allocative = "0.3"
-approx = "0.5"
-arrow = "60.1"
+allocative = "0.4"
+approx = "0.7"
+arrow = "60.2"
 bincode = { version = "2.0", features = ["serde"] }
 chrono = "0.4"
-clap = { version = "4.5", features = ["derive"] }
+clap = { version = "4.6", features = ["derive"] }
 config = "0.15"
 criterion = "0.8"
 csv = { version = "1.4" }
@@ -26,7 +26,7 @@ derive_more = { version = "2.0", features = ["full"] }
 env_logger = "0.11"
 fasteval = "0.2"
 flate2 = "1.1"
-geo = { version = "0.33", features = ["use-serde"] }
+geo = { version = "0.34", features = ["use-serde"] }
 geo-traits = "0.3"
 geo-types = "0.7"
 geojson = { version = "1.0" }
@@ -34,7 +34,7 @@ heck = { version = "0.5" }
 indexmap = "2.12"
 indoc = "2.0"
 inventory = { version = "0.3" }
-itertools = { version = "0.15" }
+itertools = { version = "0.16" }
 kdam = "0.6"
 log = "0.4"
 ndarray = "0.17"
@@ -42,14 +42,14 @@ ninterp = "0.11"
 ordered-float = { version = "5.1", features = ["serde"] }
 ordered_hash_map = { version = "0.6", features = ["serde"] }
 ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "ndarray", "copy-dylibs", "download-binaries", "tls-native"] }
-parquet = "60.1"
+parquet = "60.2"
 priority-queue = "2.7"
 proc-macro-error = "1.0"
 proc-macro2 = "1.0"
 quote = "1.0"
 rand = "0.10"
 rayon = "1.11"
-regex = "1.12"
+regex = "1.13"
 routee-compass = { path = "routee-compass", version = "0.19.5", default-features = false }
 routee-compass-core = { path = "routee-compass-core", version = "0.19.5" }
 routee-compass-macros = { path = "routee-compass-macros", version = "0.19.5" }
@@ -59,14 +59,14 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
 serde_json_path = "0.7"
 serde_repr = "0.1"
-smartcore = { version = "0.4", features = ["serde"] } # random forest
-syn = { version = "2.0", features = ["full"] }
+smartcore = { version = "=0.4.0", features = ["serde"] } # random forest; pinned for .bin model compatibility
+syn = { version = "3.0", features = ["full"] }
 tempfile = "3.23"
 thiserror = "2.0"
 topological-sort = "0.3"
 uom = { version = "0.38", features = ["serde"] }
 wkb = "0.9"
-wkt = { version = "0.14", features = ["serde"] }
+wkt = { version = "0.15", features = ["serde"] }
 
 [profile.profiling]
 inherits = "release"
