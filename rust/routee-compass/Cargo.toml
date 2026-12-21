@@ -19,27 +19,31 @@ bench = false
 name = "routee-compass"
 path = "src/main.rs"
 bench = false
+required-features = ["cli"]
 
 [[bin]]
 name = "geom-app"
 path = "src/bin/geom-app.rs"
 bench = false
+required-features = ["cli"]
 
 [[bin]]
 name = "sinuosity-app"
 path = "src/bin/sinuosity-app.rs"
 bench = false
+required-features = ["cli"]
 
 [features]
-default = ["routee-compass-powertrain"]
+default = ["routee-compass-powertrain", "cli"]
+cli = ["dep:clap", "dep:env_logger"]
 
 [dependencies]
 allocative = { workspace = true }
 arrow = { workspace = true }
 chrono = { workspace = true }
-clap = { workspace = true }
+clap = { workspace = true, optional = true }
 config = { workspace = true }
-env_logger = { workspace = true }
+env_logger = { workspace = true, optional = true }
 fasteval = { workspace = true }
 flate2 = { workspace = true }
 geo = { workspace = true }
@@ -72,6 +76,7 @@ tempfile = { workspace = true }
 [[bench]]
 name = "denver_bench"
 harness = false
+required-features = ["cli"]
 
 # `inventory::submit!` expands to a check for this target, which the pinned Rust version does not know
 [lints.rust]
